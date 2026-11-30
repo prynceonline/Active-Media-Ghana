@@ -9,7 +9,7 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const supabase=createClient('https://mftbsztcfxydadcyedup.supabase.co','sb_publishable_Y-rEfN-1YmFYw1bjWz_3Ng_nHjHc5wV');
 const $=id=>document.getElementById(id);let profile=null,session=null;
 const areas=[
- {id:'news',name:'Newsroom',table:'news_articles',roles:['admin','editor'],fields:[['headline','Headline','text',true],['slug','URL slug','text',true],['summary','Summary','textarea'],['body','Full story','textarea'],['source_name','Source / attribution','text'],['source_url','Source URL','url'],['thumbnail_url','Editorial thumbnail URL (HTTPS)','url'],['thumbnail_alt','Thumbnail description for accessibility','text'],['thumbnail_credit','Photographer / rights-holder credit','text'],['thumbnail_rights_confirmed','I confirm this image is cleared for publication','checkbox']],defaults:{status:'draft'}},
+ {id:'news',name:'Newsroom',table:'news_articles',roles:['admin','editor'],fields:[['headline','Headline','text',true],['slug','URL slug','text',true],['summary','Summary','textarea'],['body','Full story','textarea'],['source_name','Source / attribution','text'],['source_url','Source URL','url']],defaults:{status:'draft'}},
  {id:'tv',name:'TV channels',table:'tv_channels',roles:['admin','editor'],fields:[['name','Channel name','text',true],['category','Category','text'],['stream_url','Official destination / stream URL','url']],defaults:{status:'pending',rights_confirmed:false}},
  {id:'radio',name:'Radio',table:'radio_stations',roles:['admin','editor'],fields:[['name','Station name','text',true],['genre','Genre','text'],['stream_url','Official stream URL','url']],defaults:{status:'pending',rights_confirmed:false,country:'Ghana'}},
  {id:'live',name:'Live events',table:'live_streams',roles:['admin','producer'],fields:[['title','Event title','text',true],['description','Description','textarea'],['playback_url','Playback URL','url'],['provider','Stream provider','text'],['starts_at','Start time','datetime-local']],defaults:{status:'scheduled'}},
@@ -31,7 +31,7 @@ function renderArea(id){
  if(id==='station-review'){renderStationReview();return;}
  if(id==='newsintel'){renderNewsIntelligence();return;}
  const fields=a.fields.map(f=>{
-  const control=f[2]==='textarea'?'<textarea name="'+f[0]+'" '+(f[3]?'required':'')+'></textarea>':f[2]==='checkbox'?'<input name="'+f[0]+'" type="checkbox" value="true">':'<input name="'+f[0]+'" type="'+f[2]+'" '+(f[3]?'required':'')+' '+(f[2]==='number'?'min="0" step="0.01"':'')+'>';
+  const control=f[2]==='textarea'?'<textarea name="'+f[0]+'" '+(f[3]?'required':'')+'></textarea>':'<input name="'+f[0]+'" type="'+f[2]+'" '+(f[3]?'required':'')+' '+(f[2]==='number'?'min="0" step="0.01"':'')+'>';
   return '<div class="field '+(f[2]==='textarea'?'full':'')+'"><label>'+f[1]+(f[3]?' *':'')+'</label>'+control+'</div>';
  }).join('');
  $('workspace').innerHTML='<h2>'+a.name+'</h2><p class="note">New records are saved as drafts or pending review. Public display requires the appropriate approval and rights confirmation.</p><form id="entryForm" class="formgrid">'+fields+'<div class="field full"><button type="submit">Save '+a.name+' draft</button></div></form><div class="note">This action writes to the real MEDIA Ghana database. A failed permission check is reported rather than hidden.</div>';
@@ -40,14 +40,7 @@ function renderArea(id){
   for(const k of Object.keys(data)){if(data[k]==='')delete data[k];if(['starts_at','ends_at'].includes(k)&&data[k])data[k]=new Date(data[k]).toISOString()}
   Object.assign(data,a.defaults);
   if(a.id==='news'&&!data.slug)data.slug=data.headline.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-  if(a.id==='news'){
-    data.author_id=session.user.id;
-    data.thumbnail_rights_confirmed=Boolean(e.currentTarget.elements.namedItem('thumbnail_rights_confirmed')?.checked);
-    if(data.thumbnail_url&&(!data.thumbnail_alt||!data.thumbnail_credit||!data.thumbnail_rights_confirmed)){
-      message('deskStatus','Add the image description and rights-holder credit, then confirm the image is cleared before saving.',true);return;
-    }
-    if(!data.thumbnail_url){delete data.thumbnail_alt;delete data.thumbnail_credit;data.thumbnail_rights_confirmed=false;}
-  }
+  if(a.id==='news')data.author_id=session.user.id;
   if(a.id==='studio')data.owner_id=session.user.id;
   if(a.id==='ads')data.advertiser_id=session.user.id;
   const {error}=await supabase.from(a.table).insert(data);
