@@ -1,4 +1,5 @@
 import './styles.css';
+import { initMediaHub } from './media-hub.js';
 
 const news = [
   {tag:'NATIONAL',time:'12 min ago',title:'Ghana’s digital future: innovation, skills and opportunity',summary:'A closer look at the ideas and people shaping Ghana’s next chapter.',tone:'gold',symbol:'GH'},
@@ -68,3 +69,4 @@ function render(){
  app.querySelectorAll('[data-station]').forEach(b=>b.onclick=()=>{const t=app.querySelector('.toast');t.textContent=b.dataset.station+' is being prepared for live connection.';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)});
 }
 render();
+initMediaHub(app);
