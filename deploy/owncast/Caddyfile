@@ -1,0 +1,4 @@
+{$MEDIA_STREAM_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy owncast:8080
+}
