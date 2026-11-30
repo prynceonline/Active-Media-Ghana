@@ -8,13 +8,13 @@
 - GitHub source repository is retained: https://github.com/prynceonline/Active-Media-Ghana
 - Owncast deployment template and reverse-proxy configuration are committed under `deployment/owncast/`.
 - Open-source stack architecture and AzuraCast deployment runbook are committed.
-- A read-only host preflight check is provided under `deployment/preflight/`.
+- A read-only host preflight check is provided under `deployment/preflight/`.\n- A machine-readable service registry and dependency-free manager are provided under `config/services.json` and `deployment/manager/`.\n- Backup, restore and health-check scripts are provided under `deployment/operations/`.
 
 ## What is not live
 
 Owncast and AzuraCast are not deployed or running. No streaming URL, ingest endpoint, radio stream, or production status should be advertised yet. A GitHub repository stores source and configuration; it is not a media server and does not provide persistent live-streaming capacity.
 
-## Deployment sequence when a host becomes available
+## Repository checks available now\n\nThese checks can be run without a server using Python 3 and Bash:\n\n\`\`\`bash\npython3 deployment/manager/servicectl.py validate\npython3 deployment/manager/servicectl.py list\npython3 -m unittest discover -s deployment/manager/tests -v\n\`\`\`\n\nThe manager reports endpoints as not configured until real health URLs are supplied.\n\n## Deployment sequence when a host becomes available
 
 1. Confirm ownership/control of the Linux host, SSH access, public IP, DNS control, and backup destination.
 2. Run `bash deployment/preflight/check-host.sh` and review every warning.
