@@ -50,7 +50,7 @@ Migrations:
 - `supabase/migrations/202611300003_seed_bono_bono_east_broadcaster_candidates.sql` adds 10 Bono and 8 Bono East candidates.
 - `supabase/migrations/202611300004_normalize_initial_candidate_regions.sql` standardizes the six initial locality labels into Greater Accra Region and Ashanti Region without changing station identities or review states. All seed operations use `ON CONFLICT DO NOTHING`.
 
-A live database check confirmed 40 candidate records (34 radio candidates across Greater Accra, Ashanti, Bono and Bono East, plus two nationwide TV candidates). The initial Accra and Kumasi locality labels have been normalized to Greater Accra Region and Ashanti Region. All 40 remain pending verification, all have rights status `unknown`, and none has a direct stream URL. No candidate has been promoted to the public catalogue by this discovery expansion.
+A live database check confirmed 40 candidate records (38 radio candidates across Greater Accra, Ashanti, Bono and Bono East, plus two nationwide TV candidates). The initial Accra and Kumasi locality labels have been normalized to Greater Accra Region and Ashanti Region. All 40 remain pending verification, all have rights status `unknown`, and none has a direct stream URL. No candidate has been promoted to the public catalogue by this discovery expansion.
 
 ## Important operational limitation
 
