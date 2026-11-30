@@ -82,3 +82,8 @@ Editors/admins can now classify individual story leads by one of Ghana's 16 regi
 ### Owncast live-streaming deployment package
 
 A source-controlled Docker Compose deployment package is available at [deploy/owncast](deploy/owncast/README.md). It runs Owncast 0.3.0 behind Caddy HTTPS, keeps the web/admin interface on the private Docker network, publishes RTMP ingest on TCP 1935, and persists Owncast data. Production deployment still requires a persistent Linux/Docker server, a configured DNS hostname and firewall access; the package is not marked live until the documented verification checklist passes.
+
+
+### PeerTube video library deployment package
+
+A separate official-stack-based PeerTube v8.3.2 deployment package is available at [deploy/peertube](deploy/peertube/README.md). It includes PostgreSQL, Redis, the official webserver/Certbot flow, persistent media storage, environment template, operations notes, health check and GitHub Compose validation. It requires a dedicated host/IP because the default stack binds ports 80 and 443; it must not be started on the same public IP as the existing Owncast proxy. Source configuration is committed only; production deployment and runtime verification remain pending.
