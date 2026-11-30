@@ -1,0 +1,260 @@
+import { createClient } from '@supabase/supabase-js';
+import Hls from 'hls.js';
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://mftbsztcfxydadcyedup.supabase.co';
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_Y-rEfN-1YmFYw1bjWz_3Ng_nHjHc5wV';
+const PEERTUBE_URL = (import.meta.env.VITE_PEERTUBE_URL || window.MEDIA_GHANA_CONFIG?.peertubeUrl || '').replace(/\/$/, '');
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[char]));
+const safeURL = value => {
+  try {
+    const url = new URL(value);
+    return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
+  } catch { return ''; }
+};
+const approved = row => {
+  const status = String(row.status || '').toLowerCase();
+  return ['published', 'approved', 'active', 'live', 'public'].includes(status) && row.rights_confirmed === true;
+};
+const mediaKind = (url, type) => {
+  const lower = String(url).toLowerCase().split('?')[0];
+  if (type === 'radio') return 'audio';
+  if (lower.endsWith('.m3u8')) return 'hls';
+  if (/\.(mp3|aac|ogg|opus|m4a)$/.test(lower)) return 'audio';
+  if (/\.(mp4|m4v|webm|mov)$/.test(lower)) return 'video';
+  return type === 'cinema' ? 'video' : 'hls';
+};
+
+function cardMarkup(item) {
+  const category = escapeHTML(item.category || item.kindLabel || item.kind.toUpperCase());
+  const title = escapeHTML(item.title);
+  const subtitle = escapeHTML(item.subtitle || 'MEDIA GHANA');
+  const id = escapeHTML(item.id);
+  const image = safeURL(item.image);
+  return `
+    <article class="mh-card" data-category="${escapeHTML(item.kind)}" data-search="${(item.title + ' ' + (item.subtitle || '') + ' ' + (item.category || '')).toLowerCase().replace(/"/g, '&quot;')}">
+      <div class="mh-card-art">
+        ${image ? `<img src="${escapeHTML(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="mh-card-mark">GH</span>'}
+        <span class="mh-card-kind">${category}</span>
+      </div>
+      <div class="mh-card-body">
+        <h3>${title}</h3><p>${subtitle}</p>
+        <button class="mh-play" type="button" data-play-id="${id}">Play now <span>▶</span></button>
+      </div>
+    </article>`;
+}
+
+export function initMediaHub(app) {
+  const ticker = app.querySelector('.ticker');
+  if (!ticker || app.querySelector('#media-hub')) return;
+
+  ticker.insertAdjacentHTML('afterend', `
+    <section class="mh-section" id="media-hub">
+      <div class="mh-heading">
+        <div><div class="eyebrow">ONE PLAYER / ALL MEDIA</div><h2>Your media.<br><em>One destination.</em></h2>
+          <p>Choose an approved station or video. The player opens here and adapts to supported stream formats.</p></div>
+        <div class="mh-live-status"><span class="mh-status-dot"></span><span id="mh-status">Connecting to the MEDIA GHANA catalogue…</span></div>
+      </div>
+      <div class="mh-player-layout">
+        <div class="mh-player-shell">
+          <div class="mh-player-top"><span>MEDIA GHANA PLAYER</span><span id="mh-player-state">READY</span></div>
+          <div class="mh-player-stage" id="mh-stage">
+            <div class="mh-player-placeholder"><span class="mh-big-mark">M</span><b>Select a channel or video</b><small>Playback will appear in this window.</small></div>
+          </div>
+          <div class="mh-now-playing"><div><small>NOW SELECTED</small><strong id="mh-now-title">Nothing playing</strong></div><span id="mh-now-kind">MEDIA HUB</span></div>
+        </div>
+        <aside class="mh-player-help"><span class="eyebrow">BUILT FOR GHANA</span><h3>Watch and listen with fewer steps.</h3><p>Mobile-friendly controls, native browser playback and HLS support where the browser allows it.</p><ul><li>Live video and HLS streams</li><li>Radio and audio streams</li><li>PeerTube video library</li><li>Rights-approved catalogue only</li></ul><p class="mh-small-note">Playback depends on a valid broadcaster URL, HTTPS and stream CORS settings.</p></aside>
+      </div>
+      <div class="mh-catalogue-heading"><div><div class="eyebrow">APPROVED CONTENT</div><h3>Explore the catalogue</h3></div>
+        <input id="mh-search" type="search" placeholder="Search stations and videos" aria-label="Search media catalogue">
+      </div>
+      <div class="mh-filters" role="group" aria-label="Filter media">
+        <button class="active" data-filter="all">All media</button><button data-filter="tv">TV</button><button data-filter="radio">Radio</button><button data-filter="cinema">Cinema</button><button data-filter="peertube">Video library</button>
+      </div>
+      <div class="mh-grid" id="mh-grid"><div class="mh-empty">Loading approved media…</div></div>
+      <p class="mh-footnote">Only records marked approved/published and rights-confirmed are shown. If the catalogue is empty, authorised editors must add and approve real station or video records in the staff desk.</p>
+    </section>`);
+
+  const statusEl = app.querySelector('#mh-status');
+  const grid = app.querySelector('#mh-grid');
+  const stage = app.querySelector('#mh-stage');
+  const stateEl = app.querySelector('#mh-player-state');
+  const nowTitle = app.querySelector('#mh-now-title');
+  const nowKind = app.querySelector('#mh-now-kind');
+  let catalogue = [];
+  let hlsInstance = null;
+  let currentMedia = null;
+
+  const setStatus = (message, warning = false) => {
+    statusEl.textContent = message;
+    statusEl.classList.toggle('warning', warning);
+  };
+  const stopCurrent = () => {
+    if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+    const media = stage.querySelector('video, audio');
+    if (media) { media.pause(); media.removeAttribute('src'); media.load(); }
+    stage.innerHTML = '';
+  };
+  const showPlayerError = message => {
+    stateEl.textContent = 'PLAYBACK ISSUE';
+    stage.innerHTML = `<div class="mh-player-placeholder"><span class="mh-error-mark">!</span><b>Unable to play this stream</b><small>${escapeHTML(message)}</small></div>`;
+  };
+
+  async function play(item) {
+    const url = safeURL(item.url);
+    if (!url) { showPlayerError('This record does not have a valid public media URL.'); return; }
+    stopCurrent();
+    currentMedia = item;
+    nowTitle.textContent = item.title;
+    nowKind.textContent = item.kindLabel || item.kind.toUpperCase();
+    stateEl.textContent = 'LOADING';
+    const peerTubeEmbed = item.embedUrl && safeURL(item.embedUrl);
+    if (peerTubeEmbed) {
+      const frame = document.createElement('iframe');
+      frame.src = peerTubeEmbed;
+      frame.title = item.title;
+      frame.allow = 'autoplay; fullscreen; picture-in-picture';
+      frame.allowFullscreen = true;
+      frame.loading = 'lazy';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      stage.append(frame);
+      stateEl.textContent = 'PEERTUBE';
+      return;
+    }
+
+    const isAudio = item.kind === 'radio' || mediaKind(url, item.kind) === 'audio';
+    const media = document.createElement(isAudio ? 'audio' : 'video');
+    media.controls = true;
+    media.autoplay = true;
+    media.playsInline = true;
+    media.preload = 'metadata';
+    media.setAttribute('aria-label', item.title);
+    stage.append(media);
+
+    const isHls = /\.m3u8(?:$|\?)/i.test(url) || item.kind === 'tv';
+    if (isHls && Hls.isSupported()) {
+      hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
+      hlsInstance.loadSource(url);
+      hlsInstance.attachMedia(media);
+      hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+        stateEl.textContent = 'STREAM READY';
+        media.play().catch(() => { stateEl.textContent = 'PRESS PLAY'; });
+      });
+      hlsInstance.on(Hls.Events.ERROR, (_event, data) => {
+        if (data.fatal) showPlayerError(data.type === Hls.ErrorTypes.NETWORK_ERROR
+          ? 'Network or stream URL error. Check that the broadcaster is online and permits browser playback.'
+          : 'The browser could not decode this stream.');
+      });
+    } else {
+      media.src = url;
+      media.addEventListener('loadedmetadata', () => { stateEl.textContent = 'PLAYING'; }, { once: true });
+      media.addEventListener('error', () => showPlayerError('The media URL may be offline, blocked by CORS, or in an unsupported format.'), { once: true });
+      media.play().then(() => { stateEl.textContent = 'PLAYING'; }).catch(() => { stateEl.textContent = 'PRESS PLAY'; });
+    }
+  }
+
+  async function loadDatabase() {
+    const specs = [
+      { table: 'tv_channels', kind: 'tv', title: 'name', subtitle: 'category', url: 'stream_url' },
+      { table: 'radio_stations', kind: 'radio', title: 'name', subtitle: 'genre', url: 'stream_url' },
+      { table: 'cinema_titles', kind: 'cinema', title: 'title', subtitle: 'synopsis', url: 'content_url' }
+    ];
+    const results = await Promise.all(specs.map(async spec => {
+      const { data, error } = await supabase.from(spec.table).select('*').limit(100);
+      if (error) return { spec, error };
+      return { spec, data: (data || []).filter(approved).map((row, index) => {
+        const url = safeURL(row[spec.url]);
+        if (!url) return null;
+        const title = row[spec.title];
+        if (!title) return null;
+        return {
+          id: `${spec.kind}-${row.id || index}`, kind: spec.kind,
+          kindLabel: spec.kind === 'tv' ? 'TELEVISION' : spec.kind === 'radio' ? 'RADIO' : 'CINEMA',
+          title, subtitle: row[spec.subtitle] || 'MEDIA GHANA',
+          category: row.category || row.genre || spec.kindLabel,
+          url, image: row.thumbnail_url || row.poster_url || row.image_url || ''
+        };
+      }).filter(Boolean) };
+    }));
+    const records = results.flatMap(result => result.data || []);
+    catalogue.push(...records);
+    const failed = results.filter(result => result.error);
+    return { records, failed };
+  }
+
+  async function loadPeerTube() {
+    if (!PEERTUBE_URL) return { records: [], configured: false };
+    const base = safeURL(PEERTUBE_URL);
+    if (!base) return { records: [], configured: false };
+    try {
+      const response = await fetch(`${base}/api/v1/videos?count=16&sort=-publishedAt&isLocal=true`, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error(`PeerTube returned HTTP ${response.status}`);
+      const payload = await response.json();
+      const records = (payload.data || []).map(video => {
+        const uuid = video.uuid;
+        if (!uuid) return null;
+        const thumb = video.thumbnailPath ? new URL(video.thumbnailPath, base).href : '';
+        return {
+          id: `peertube-${uuid}`, kind: 'peertube', kindLabel: 'VIDEO LIBRARY',
+          title: video.name || 'Untitled video', subtitle: video.channel?.displayName || video.account?.displayName || 'PeerTube',
+          image: thumb, url: `${base}/videos/watch/${uuid}`,
+          embedUrl: `${base}/videos/embed/${uuid}`
+        };
+      }).filter(Boolean);
+      catalogue.push(...records);
+      return { records, configured: true };
+    } catch (error) {
+      return { records: [], configured: true, error: error.message };
+    }
+  }
+
+  function draw(items) {
+    grid.innerHTML = items.length ? items.map(cardMarkup).join('') : '<div class="mh-empty">No approved content is available in this category yet.</div>';
+    grid.querySelectorAll('[data-play-id]').forEach(button => {
+      button.addEventListener('click', () => {
+        const item = catalogue.find(entry => entry.id === button.dataset.playId);
+        if (item) play(item);
+        stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  }
+
+  function filter() {
+    const active = app.querySelector('.mh-filters button.active')?.dataset.filter || 'all';
+    const query = app.querySelector('#mh-search').value.trim().toLowerCase();
+    draw(catalogue.filter(item => (active === 'all' || item.kind === active) &&
+      `${item.title} ${item.subtitle} ${item.category || ''}`.toLowerCase().includes(query)));
+  }
+
+  app.querySelectorAll('.mh-filters button').forEach(button => button.addEventListener('click', () => {
+    app.querySelectorAll('.mh-filters button').forEach(item => item.classList.remove('active'));
+    button.classList.add('active');
+    filter();
+  }));
+  app.querySelector('#mh-search').addEventListener('input', filter);
+
+  Promise.all([loadDatabase(), loadPeerTube()]).then(([db, peer]) => {
+    const count = catalogue.length;
+    if (count) {
+      draw(catalogue);
+      setStatus(`${count} approved media item${count === 1 ? '' : 's'} loaded.`);
+    } else {
+      draw([]);
+      setStatus('No approved media records are currently available.', true);
+    }
+    if (db.failed.length) setStatus('Some catalogue tables are not publicly readable. Check Supabase RLS and public read policies.', true);
+    if (peer.error) setStatus(`PeerTube connection failed: ${peer.error}`, true);
+    if (!peer.configured) app.querySelector('.mh-footnote').textContent += ' PeerTube discovery will activate when VITE_PEERTUBE_URL is configured for the deployed site.';
+  }).catch(error => {
+    draw([]);
+    setStatus(`Catalogue connection failed: ${error.message}`, true);
+  });
+
+  window.addEventListener('beforeunload', () => {
+    if (hlsInstance) hlsInstance.destroy();
+    if (currentMedia) currentMedia = null;
+  }, { once: true });
+}
