@@ -1,8 +1,8 @@
-# MEDIA ACTIVE GHANA
+# ACTIVE MEDIA GHANA.COM
 
 **A Ghana-first digital media platform.**
 
-MEDIA ACTIVE GHANA is being built to serve Ghanaian audiences, journalists, radio stations, television broadcasters, filmmakers, creators, advertisers and media organisations.
+ACTIVE MEDIA GHANA.COM is being built to serve Ghanaian audiences, journalists, radio stations, television broadcasters, filmmakers, creators, advertisers and media organisations.
 
 The platform brings together:
 
@@ -38,7 +38,7 @@ Internet publishing and streaming are not a substitute for any authorisation req
 
 The repository currently contains the application shell and initial project foundation. The media engines, live content, authentication integration and production deployment are separate implementation stages and must be tested before being marked operational.
 
-**MEDIA ACTIVE GHANA — Ghana's Media. One Connected Platform.**
+**ACTIVE MEDIA GHANA.COM — Ghana's Media. One Connected Platform.**
 
 ## Implemented backend modules
 
