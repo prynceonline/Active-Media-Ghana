@@ -94,7 +94,10 @@ def build_html(modules: dict[str, Any], services: dict[str, Any],
             '<article class="module"><div class="eyebrow">' + escape(item.get("category", "media")) +
             '</div><div class="module-head"><h3>' + escape(item["name"]) + '</h3>' +
             pill(item.get("status", "unknown")) + '</div><p>' + escape(item.get("description", "")) +
-            '</p><div class="next"><b>Next:</b> ' + escape(item.get("next_step", "To be defined")) + '</div></article>'
+            '</p><div class="next"><b>Next:</b> ' + escape(item.get("next_step", "To be defined")) + '</div>' +
+            ('<a class="evidence" href="https://github.com/prynceonline/Active-Media-Ghana/blob/main/' +
+             escape(item.get("evidence", "")) + '" target="_blank" rel="noopener noreferrer">View implementation / evidence ↗</a>') +
+            '</article>'
         )
 
     service_rows = []
@@ -132,7 +135,7 @@ h1{font-size:clamp(1.6rem,4vw,2.4rem);margin:0 0 8px;letter-spacing:-.04em}heade
 .metric b{display:block;font-size:1.8rem;margin-bottom:3px}.metric span,.muted{color:#687486;font-size:.88rem}
 h2{font-size:1.2rem;margin:28px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .module-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.module h3{font-size:1rem;margin:6px 0}.module p{color:#566273;font-size:.9rem;line-height:1.5;margin:8px 0}
-.eyebrow{text-transform:uppercase;letter-spacing:.09em;font-size:.7rem;color:#687486}.next{font-size:.82rem;color:#526071;padding-top:10px;border-top:1px solid #edf0f3}
+.eyebrow{text-transform:uppercase;letter-spacing:.09em;font-size:.7rem;color:#687486}.next{font-size:.82rem;color:#526071;padding-top:10px;border-top:1px solid #edf0f3}.evidence{display:inline-block;margin-top:12px;font-size:.8rem;font-weight:700;color:#345c9c;text-decoration:none}.evidence:hover{text-decoration:underline}
 .status{display:inline-block;border:1px solid #dfe4ea;background:#f7f8fa;border-radius:999px;padding:4px 8px;font-size:.72rem;color:#455164;white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf0f3;vertical-align:middle}th{color:#687486;font-weight:600}td small{display:block;color:#7b8593;margin-top:3px}
 .panel{overflow:auto}.note{background:#fff9e9;border:1px solid #f1dfae;color:#6c5726;border-radius:12px;padding:14px;margin-top:18px;font-size:.86rem;line-height:1.5}
