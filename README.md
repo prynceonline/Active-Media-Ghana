@@ -64,3 +64,10 @@ The News Intelligence workspace now includes a private source-candidate registry
 
 
 The private source review queue currently contains three institutional Africa candidates (UN News Africa and two WHO Africa feeds). They remain pending technical checks and reuse-rights/editorial review; none has been activated automatically.
+
+
+### Ghana-first coverage intelligence
+
+The News Intelligence Staff Desk now includes a Ghana 16-region coverage dashboard, alongside topic, source-region and editorial coverage metrics. It reads the RLS-protected `media_news_coverage_metrics` security-invoker view; no story region is guessed from text. Current collected items are tagged Global / Other, so Ghana regional counts remain zero until verified sources and editorial metadata provide explicit regional classifications.
+
+The current Staff Desk source snapshot is versioned at `wix/desk.html`; it is not a full export of all Wix site files.
