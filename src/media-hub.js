@@ -262,3 +262,37 @@ export function initMediaHub(app) {
     if (currentMedia) currentMedia = null;
   }, { once: true });
 }
+
+export async function initPublicNews(app) {
+  const grid = app.querySelector('#news-grid');
+  if (!grid) return;
+  const formatDate = value => value ? new Intl.DateTimeFormat('en-GH', { dateStyle: 'medium' }).format(new Date(value)) : 'Recently published';
+  try {
+    const { data, error } = await supabase.from('news_articles')
+      .select('id,slug,headline,summary,source_name,source_url,published_at')
+      .eq('status', 'published')
+      .order('published_at', { ascending: false })
+      .limit(6);
+    if (error) throw error;
+    if (!data?.length) {
+      grid.innerHTML = '<div class="mh-empty">No stories have been published yet. Approved newsroom articles will appear here after editorial review.</div>';
+      return;
+    }
+    grid.innerHTML = data.map((story, index) => {
+      const source = safeURL(story.source_url);
+      const title = escapeHTML(story.headline);
+      const summary = escapeHTML(story.summary || 'Read the verified newsroom update.');
+      const sourceName = escapeHTML(story.source_name || 'MEDIA GHANA');
+      const date = escapeHTML(formatDate(story.published_at));
+      return `<article class="news-card">
+        <div class="news-visual ${['gold','green','purple'][index % 3]}"><span class="visual-mark">GH</span><span class="visual-index">NEWS / 0${index + 1}</span><span class="visual-label">PUBLISHED</span></div>
+        <div class="news-meta"><b>NEWSROOM</b><span>${date}</span></div>
+        <h3>${title}</h3><p>${summary}</p>
+        ${source ? `<a class="read-link" href="${escapeHTML(source)}" target="_blank" rel="noopener noreferrer">Read at source <span>↗</span></a>` : `<span class="read-link">${sourceName}</span>`}
+      </article>`;
+    }).join('');
+  } catch (error) {
+    grid.innerHTML = '<div class="mh-empty">The public newsroom could not be reached. Please try again later.</div>';
+    console.error('MEDIA GHANA public news feed:', error);
+  }
+}
