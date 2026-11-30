@@ -91,9 +91,9 @@ A separate official-stack-based PeerTube v8.3.2 deployment package is available 
 
 ### Ghana broadcaster discovery and station approvals
 
-The staff desk includes a private broadcaster discovery directory backed by `media_station_candidates`. It tracks official broadcaster pages, NCA references, direct stream evidence, permission status and review history. The first eight Multimedia Group candidates are seeded as pending: Joy FM, Adom FM, Hitz FM, Asempa FM, Luv FM, Nhyira FM, Joy News and Adom TV. No direct stream URL or rebroadcast permission is assumed.
+The staff desk includes a private broadcaster discovery directory backed by `media_station_candidates`. It tracks official broadcaster pages, NCA references, direct stream evidence, permission status and review history. The directory currently contains 22 pending candidates: eight initial Multimedia Group radio/TV entries and 14 Ashanti Region radio stations sourced from the NCA Q4 2025 authorised FM register. All remain pending verification with unknown rights; no direct stream URL or rebroadcast permission is assumed.
 
-Editors may promote a verified candidate with granted rights into the existing TV/radio approval queue. Promotion creates a pending record with `rights_confirmed = false`; it does not make the station public. Public visibility still requires the existing RLS conditions. See [broadcaster discovery and verification](docs/broadcaster-discovery.md) and [the migration](supabase/migrations/202611300001_media_station_candidates.sql).
+Editors may promote a verified candidate with granted rights into the existing TV/radio approval queue. Promotion creates a pending record with `rights_confirmed = false`; it does not make the station public. Public visibility still requires the existing RLS conditions. See [broadcaster discovery and verification](docs/broadcaster-discovery.md), [initial directory migration](supabase/migrations/202611300001_media_station_candidates.sql) and [Ashanti cohort migration](supabase/migrations/202611300002_seed_ashanti_region_broadcaster_candidates.sql).
 
 ### Unified media player and content hub
 
