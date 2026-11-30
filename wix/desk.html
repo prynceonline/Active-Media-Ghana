@@ -17,6 +17,7 @@ const areas=[
  {id:'studio',name:'Studio projects',table:'studio_projects',roles:['admin','producer'],fields:[['title','Project title','text',true],['project_type','Project type','text'],['description','Description','textarea']],defaults:{status:'planning'}},
  {id:'social',name:'Social drafts',table:'social_posts',roles:['admin','editor'],fields:[['platform','Platform','text',true],['caption','Caption','textarea']],defaults:{status:'draft'}},
  {id:'ads',name:'Advertising',table:'ad_campaigns',roles:['admin'],fields:[['name','Campaign name','text',true],['budget','Budget (GHS)','number'],['starts_at','Start date','datetime-local'],['ends_at','End date','datetime-local']],defaults:{status:'draft',currency:'GHS'}},
+ {id:'station-review',name:'Station approvals',table:'tv_channels',roles:['admin','editor'],fields:[],defaults:{}},
  {id:'newsintel',name:'News Intelligence',table:'media_news_items',roles:['admin','editor','producer'],fields:[],defaults:{}}
 ];
 function message(id,s,bad=false){const n=$(id);n.textContent=s;n.classList.remove('hidden');n.classList.toggle('bad',bad)}
@@ -25,6 +26,7 @@ function renderMetrics(){const items=[['Role',profile.role],['News','news_articl
 function renderTabs(){ $('tabs').innerHTML=areas.filter(allowed).map((a,i)=>'<button class="tab '+(i===0?'active':'')+'" data-id="'+a.id+'">'+a.name+'</button>').join('');$('tabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderArea(b.dataset.id)}));if(areas.some(allowed))renderArea(areas.find(allowed).id);else $('workspace').innerHTML='<p>Your account has no publishing permissions. Ask the MEDIA administrator to assign a suitable staff role.'}
 function renderArea(id){
  const a=areas.find(x=>x.id===id);if(!a||!allowed(a))return;
+ if(id==='station-review'){renderStationReview();return;}
  if(id==='newsintel'){renderNewsIntelligence();return;}
  const fields=a.fields.map(f=>{
   const control=f[2]==='textarea'?'<textarea name="'+f[0]+'" '+(f[3]?'required':'')+'></textarea>':'<input name="'+f[0]+'" type="'+f[2]+'" '+(f[3]?'required':'')+' '+(f[2]==='number'?'min="0" step="0.01"':'')+'>';
@@ -43,6 +45,67 @@ function renderArea(id){
   if(error)message('deskStatus','Save failed: '+error.message,true);
   else{message('deskStatus',a.name+' draft saved. It is not public until approved and published.');e.currentTarget.reset()}
  });
+}
+
+async function renderStationReview(){
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ $('workspace').innerHTML=
+  '<h2>TV & radio station approvals</h2>'+
+  '<p class="note">Review each submitted station before it appears publicly. Publishing requires explicit rights confirmation. Check the broadcaster’s official website and test the stream manually before approval; a URL opening successfully does not itself prove broadcast rights.</p>'+
+  '<div class="row" style="margin:12px 0"><button id="refreshStations" class="btn2">Refresh station queue</button><span class="note">Public player rule: status = published AND rights_confirmed = true.</span></div>'+
+  '<div id="stationReviewStatus" class="status">Loading station records…</div>'+
+  '<div class="panel" style="margin-top:14px;background:#0d1523"><h3>Television channels</h3><div id="tvReviewList" class="note">Loading…</div></div>'+
+  '<div class="panel" style="margin-top:14px;background:#0d1523"><h3>Radio stations</h3><div id="radioReviewList" class="note">Loading…</div></div>';
+ const status=(s,bad=false)=>{const n=$('stationReviewStatus');if(n){n.textContent=s;n.classList.toggle('bad',bad)}};
+ const configs=[
+  {table:'tv_channels',target:'tvReviewList',kind:'TV',extra:r=>r.category||'General'},
+  {table:'radio_stations',target:'radioReviewList',kind:'Radio',extra:r=>r.genre||'Genre not set'}
+ ];
+ async function load(){
+  status('Loading TV and radio submissions…');
+  const results=await Promise.all(configs.map(c=>supabase.from(c.table).select('id,name,stream_url,status,rights_confirmed,created_at,'+(c.table==='tv_channels'?'category':'genre')).order('created_at',{ascending:false}).limit(100)));
+  const failure=results.find(x=>x.error)?.error;
+  if(failure){status('Could not load station records: '+failure.message,true);return}
+  let total=0,pending=0,published=0;
+  results.forEach((result,index)=>{
+   const cfg=configs[index],rows=result.data||[];total+=rows.length;
+   pending+=rows.filter(r=>r.status==='pending'||r.status==='approved').length;
+   published+=rows.filter(r=>r.status==='published'&&r.rights_confirmed).length;
+   $(cfg.target).innerHTML=rows.length?rows.map(r=>{
+    const canPublish=r.rights_confirmed===true;
+    const url=r.stream_url&&/^https:\/\//i.test(r.stream_url)?r.stream_url:'';
+    return '<article style="border:1px solid #34435b;border-radius:10px;padding:13px;margin:9px 0">'+
+     '<div class="row" style="justify-content:space-between"><strong>'+esc(r.name)+'</strong><span class="note">'+cfg.kind+' · '+esc(cfg.extra(r))+'</span></div>'+
+     '<div class="note" style="margin:6px 0">Submitted: '+esc(r.created_at?new Date(r.created_at).toLocaleString():'—')+'</div>'+
+     (url?'<div class="note"><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open stream / broadcaster destination ↗</a></div>':'<div class="note">No valid HTTPS stream URL supplied.</div>')+
+     '<div class="formgrid" style="margin-top:10px">'+
+      '<div class="field"><label>Publication status</label><select data-station-status="'+cfg.table+':'+r.id+'"><option value="pending" '+(r.status==='pending'?'selected':'')+'>Pending review</option><option value="approved" '+(r.status==='approved'?'selected':'')+'>Approved (not public)</option><option value="published" '+(r.status==='published'?'selected':'')+'>Published</option><option value="disabled" '+(r.status==='disabled'?'selected':'')+'>Disabled</option></select></div>'+
+      '<div class="field"><label>Broadcast / stream rights</label><select data-station-rights="'+cfg.table+':'+r.id+'"><option value="false" '+(!r.rights_confirmed?'selected':'')+'>Not confirmed</option><option value="true" '+(r.rights_confirmed?'selected':'')+'>Confirmed by reviewer</option></select></div>'+
+     '</div>'+
+     '<div class="row" style="margin-top:10px"><button data-station-save="'+cfg.table+':'+r.id+'">Save review decision</button><span class="note">'+(r.status==='published'&&r.rights_confirmed?'Eligible for public catalogue':r.status==='published'?'Hidden publicly until rights are confirmed':'Not currently public')+'</span></div>'+
+    '</article>';
+   }).join(''):'<p class="note">No '+cfg.kind.toLowerCase()+' station submissions yet. Use the TV channels or Radio tabs to submit a candidate.</p>';
+  });
+  status(total+' station records · '+pending+' pending / approved · '+published+' published with rights confirmed.');
+  document.querySelectorAll('[data-station-save]').forEach(button=>button.addEventListener('click',async()=>{
+   const [table,id]=button.dataset.stationSave.split(':');
+   const nextStatus=document.querySelector('[data-station-status="'+table+':'+id+'"]').value;
+   const nextRights=document.querySelector('[data-station-rights="'+table+':'+id+'"]').value==='true';
+   if(nextStatus==='published'&&!nextRights){status('Cannot publish: confirm broadcast / stream rights first.',true);return}
+   if(nextStatus==='published'&&!/^https:\/\//i.test(rowsUrl(table,id))){status('Cannot publish: a valid HTTPS stream URL is required.',true);return}
+   button.disabled=true;button.textContent='Saving…';
+   const {error}=await supabase.from(table).update({status:nextStatus,rights_confirmed:nextRights}).eq('id',id);
+   if(error)status('Review update failed: '+error.message,true);
+   else{status('Review decision saved. Public visibility still depends on the database publication policy.');await load()}
+   button.disabled=false;button.textContent='Save review decision';
+  }));
+ }
+ function rowsUrl(table,id){
+  const link=document.querySelector('[data-station-save="'+table+':'+id+'"]')?.closest('article')?.querySelector('a');
+  return link?.href||'';
+ }
+ $('refreshStations').addEventListener('click',load);
+ await load();
 }
 
 async function renderNewsIntelligence(){
