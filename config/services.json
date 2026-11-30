@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "project": "ACTIVE MEDIA GHANA",
+  "environment": "not_provisioned",
+  "policy": {
+    "no_paid_resources_without_approval": true,
+    "preserve_existing_wix_front_door": true,
+    "deploy_services_independently": true,
+    "secrets_in_repository": false
+  },
+  "services": [
+    {
+      "id": "owncast",
+      "name": "Owncast",
+      "category": "live_video",
+      "role": "Live streaming and audience playback",
+      "deployment": "compose",
+      "status": "configuration_committed",
+      "host_group": "media-live",
+      "public_url": null,
+      "health_url": null,
+      "depends_on": [
+        "caddy"
+      ],
+      "notes": "Deployment template exists; server, DNS and live-stream tests are still pending."
+    },
+    {
+      "id": "caddy",
+      "name": "Caddy",
+      "category": "edge",
+      "role": "HTTPS and reverse proxy for Owncast",
+      "deployment": "compose",
+      "status": "configuration_committed",
+      "host_group": "media-live",
+      "public_url": null,
+      "health_url": null,
+      "depends_on": [
+        "owncast"
+      ],
+      "notes": "Configured in the Owncast deployment unit; TLS has not been tested on a real domain."
+    },
+    {
+      "id": "azuracast",
+      "name": "AzuraCast",
+      "category": "radio",
+      "role": "Internet radio, playlists and AutoDJ",
+      "deployment": "official_installer",
+      "status": "runbook_ready",
+      "host_group": "radio-dedicated",
+      "public_url": null,
+      "health_url": null,
+      "depends_on": [],
+      "notes": "Runbook exists; deploy to a separately reviewed host or isolated allocation."
+    },
+    {
+      "id": "peertube",
+      "name": "PeerTube",
+      "category": "on_demand_video",
+      "role": "Video publishing and on-demand library",
+      "deployment": "to_be_selected",
+      "status": "planned",
+      "host_group": "video-platform",
+      "public_url": null,
+      "health_url": null,
+      "depends_on": [],
+      "notes": "Architecture and resource requirements must be designed before deployment."
+    },
+    {
+      "id": "mediamtx",
+      "name": "MediaMTX",
+      "category": "media_transport",
+      "role": "Media routing and protocol gateway",
+      "deployment": "to_be_selected",
+      "status": "planned",
+      "host_group": "media-transport",
+      "public_url": null,
+      "health_url": null,
+      "depends_on": [],
+      "notes": "Introduce only where a defined ingest or delivery workflow needs it."
+    },
+    {
+      "id": "wix_front_door",
+      "name": "Wix public front door",
+      "category": "public_web",
+      "role": "Public brand, navigation and service discovery",
+      "deployment": "managed_existing",
+      "status": "preserve_existing",
+      "host_group": "external",
+      "public_url": null,
+      "health_url": null,
+      "depends_on": [],
+      "notes": "Existing Wix site is preserved; do not replace it or publish unverified service URLs."
+    }
+  ]
+}
