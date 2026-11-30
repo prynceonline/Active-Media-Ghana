@@ -76,3 +76,14 @@ Three official institutional feed candidates have been placed in the private rev
 - WHO Africa — Emergencies: `https://www.afro.who.int/rss/emergencies.xml`
 
 These are candidates only, not active sources. The UN lists its regional feeds on its official RSS page. WHO Africa lists its feeds and states that RSS use is subject to its copyright notice. Each feed must pass the Staff Desk technical check and separate reuse-rights and editorial review before promotion. Ghanaian publisher onboarding remains a priority; no unofficial or unverified Ghana feed has been enabled.
+
+
+## Ghana-first coverage intelligence dashboard
+
+A staff-only dashboard is available in the News Intelligence tab. It reads the security-invoker view `public.media_news_coverage_metrics`, which groups recorded stories across Ghana's 16 administrative regions, other/unclassified regions, topics and editorial states, plus active source regions and source-candidate governance states.
+
+The view runs with `security_invoker = true`, grants SELECT only to `authenticated`, and relies on existing RLS policies on underlying newsroom tables. Anonymous SELECT is revoked. The dashboard deliberately does not infer a story's region from its headline or summary.
+
+Initial measured state at deployment: 10 collected leads are tagged `Global` and topic `Other`; no lead is explicitly tagged to a Ghana region. The 16 regional rows therefore correctly show zero. This is a metadata and source-network coverage gap, not evidence that no Ghana regional news exists.
+
+The Wix Staff Desk file snapshot is versioned at `wix/desk.html`. This is a snapshot of that page only, not a complete backup of every deployed Wix site file.
