@@ -14,12 +14,9 @@ case "$HTTP_CODE" in
 esac
 
 echo "Checking RTMP TCP port: ${RTMP_HOST}:${RTMP_PORT}"
-if command -v nc >/dev/null 2>&1; then
-  nc -z -w 5 "${RTMP_HOST}" "${RTMP_PORT}"
-elif command -v timeout >/dev/null 2>&1; then
-  timeout 5 sh -c ':</dev/tcp/"$1"/"$2"' sh "${RTMP_HOST}" "${RTMP_PORT}"
-else
-  echo "SKIP: install netcat (nc) or timeout to test RTMP connectivity"
+if ! command -v nc >/dev/null 2>&1; then
+  echo "SKIP: install netcat (nc) to test RTMP connectivity" >&2
   exit 2
 fi
+nc -z -w 5 "${RTMP_HOST}" "${RTMP_PORT}"
 echo "PASS: RTMP TCP port is reachable"
