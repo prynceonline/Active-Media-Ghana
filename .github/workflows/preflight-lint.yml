@@ -1,15 +1,19 @@
-name: Deployment and operations script validation
+name: Deployment, operations and service registry validation
 
 on:
   push:
     paths:
       - "deployment/preflight/**"
       - "deployment/operations/**"
+      - "deployment/manager/**"
+      - "config/services.json"
       - ".github/workflows/preflight-lint.yml"
   pull_request:
     paths:
       - "deployment/preflight/**"
       - "deployment/operations/**"
+      - "deployment/manager/**"
+      - "config/services.json"
       - ".github/workflows/preflight-lint.yml"
   workflow_dispatch:
 
@@ -20,8 +24,7 @@ jobs:
   shell-validation:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
       - name: Validate Bash syntax
         run: |
           bash -n deployment/preflight/check-host.sh
@@ -38,3 +41,16 @@ jobs:
           shellcheck --severity=warning deployment/operations/backup-owncast.sh
           shellcheck --severity=warning deployment/operations/restore-owncast.sh
           shellcheck --severity=warning deployment/operations/owncast-health.sh
+
+  registry-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate registry
+        run: python3 deployment/manager/servicectl.py validate
+      - name: Run manager unit tests
+        run: python3 -m unittest discover -s deployment/manager/tests -v
+      - name: Verify registry list and no-endpoint health mode
+        run: |
+          python3 deployment/manager/servicectl.py list
+          python3 deployment/manager/servicectl.py health
