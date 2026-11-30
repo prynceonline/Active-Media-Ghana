@@ -35,7 +35,7 @@ function cardMarkup(item) {
   const id = escapeHTML(item.id);
   const image = safeURL(item.image);
   return `
-    <article class="mh-card" data-category="${escapeHTML(item.kind)}" data-search="${(item.title + ' ' + (item.subtitle || '') + ' ' + (item.category || '')).toLowerCase().replace(/"/g, '&quot;')}">
+    <article class="mh-card" data-category="${escapeHTML(item.kind)}">
       <div class="mh-card-art">
         ${image ? `<img src="${escapeHTML(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="mh-card-mark">GH</span>'}
         <span class="mh-card-kind">${category}</span>
@@ -134,7 +134,7 @@ export function initMediaHub(app) {
     media.setAttribute('aria-label', item.title);
     stage.append(media);
 
-    const isHls = /\.m3u8(?:$|\?)/i.test(url) || item.kind === 'tv';
+    const isHls = mediaKind(url, item.kind) === 'hls';
     if (isHls && Hls.isSupported()) {
       hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
       hlsInstance.loadSource(url);
