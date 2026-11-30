@@ -16,3 +16,6 @@ reports/operations.html
 
 # Incident state history is generated operational data.
 data/monitoring/incidents.jsonl
+
+# Generated local admin overview.
+reports/admin/
