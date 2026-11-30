@@ -20,7 +20,11 @@ python3 deployment/manager/servicectl.py health --timeout 5
 
 The checker only makes outbound HTTP requests to explicitly configured health URLs. It never guesses domains or probes arbitrary hosts. With the current null endpoint values, it reports NOT CONFIGURED and exits successfully because no production endpoint exists yet.
 
-## Monitoring and operations report\n\nSee [MONITORING.md](MONITORING.md) for the event-history collector, observed-check reporting and local static admin report. These commands remain server-independent and do not create a public admin endpoint.\n\n## Registry policy
+## Monitoring and operations report
+
+See [MONITORING.md](MONITORING.md) for the event-history collector, observed-check reporting and local static admin report. These commands remain server-independent and do not create a public admin endpoint.
+
+## Registry policy
 
 - `configuration_committed` means deployment files are in Git; it does not mean a service is running.
 - `runbook_ready` means documented deployment instructions exist.
