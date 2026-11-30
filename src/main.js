@@ -1,16 +1,6 @@
 import './styles.css';
-import { initMediaHub } from './media-hub.js';
+import { initMediaHub, initPublicNews } from './media-hub.js';
 
-const news = [
-  {tag:'NATIONAL',time:'12 min ago',title:'Ghana’s digital future: innovation, skills and opportunity',summary:'A closer look at the ideas and people shaping Ghana’s next chapter.',tone:'gold',symbol:'GH'},
-  {tag:'BUSINESS',time:'35 min ago',title:'Local enterprise and the changing face of Ghanaian business',summary:'Stories from entrepreneurs, markets and growing industries.',tone:'green',symbol:'₵'},
-  {tag:'CULTURE',time:'1 hr ago',title:'The sound, stories and creative energy of Ghana',summary:'Celebrating the artists and communities moving culture forward.',tone:'purple',symbol:'✦'}
-];
-const stations = [
-  {name:'Ghana Radio',type:'RADIO • GHANA',frequency:'Online station',color:'orange'},
-  {name:'Prynce News Live',type:'LIVE VIDEO',frequency:'Studio channel',color:'red'},
-  {name:'Ghana Culture',type:'AUDIO • CULTURE',frequency:'Featured programmes',color:'violet'}
-];
 const modules = [
   ['Newsroom','Reporting, editorial review and trusted publishing','01'],
   ['Ghana TV','Channels, programmes and live video','02'],
@@ -38,19 +28,18 @@ function render(){
     <div class="hero-proof"><span><b>GHANA FIRST</b> Local stories, national reach</span><span class="proof-divider"></span><span><b>ONE PLATFORM</b> Every media experience</span></div>
    </div>
    <div class="hero-art">
-    <div class="art-glow"></div><div class="art-main"><div class="art-top"><span>MEDIA ACTIVE / GH</span><span class="live-tag">● ON AIR</span></div><div class="art-center"><div class="signal">M</div><div class="soundwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong>GHANA, IN FOCUS.</strong><small>NEWS • CULTURE • ENTERTAINMENT</small></div><div class="art-bottom"><span>ACCRA, GHANA</span><span>01 / 06</span></div></div>
+    <div class="art-glow"></div><div class="art-main"><div class="art-top"><span>MEDIA ACTIVE / GH</span><span class="live-tag">● MEDIA HUB</span></div><div class="art-center"><div class="signal">M</div><div class="soundwave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong>GHANA, IN FOCUS.</strong><small>NEWS • CULTURE • ENTERTAINMENT</small></div><div class="art-bottom"><span>ACCRA, GHANA</span><span>01 / 06</span></div></div>
     <div class="floating-card"><span class="mini-live">● LIVE</span><b>Broadcasting<br>the Ghanaian story</b><small>One connected destination</small></div>
    </div>
   </section>
   <div class="ticker"><span class="ticker-label">THE GHANA DESK</span><div><span>NEWS & CURRENT AFFAIRS</span><b>✦</b><span>SPORTS & CULTURE</span><b>✦</b><span>RADIO & LIVE TV</span><b>✦</b><span>FILM & ENTERTAINMENT</span></div></div>
   <section class="section news-section" id="news">
    <div class="section-heading"><div><div class="eyebrow">THE LATEST</div><h2>Stories from <em>Ghana.</em></h2><p>Explore the conversations, people and events that matter.</p></div><a class="text-link" href="#news">VIEW NEWSROOM <span>↗</span></a></div>
-   <div class="news-grid">${news.map((n,i)=>`<article class="news-card"><div class="news-visual ${n.tone}"><span class="visual-mark">${n.symbol}</span><span class="visual-index">GH / 0${i+1}</span><span class="visual-label">MEDIA ACTIVE</span></div><div class="news-meta"><b>${n.tag}</b><span>${n.time}</span></div><h3>${n.title}</h3><p>${n.summary}</p><a class="read-link" href="#news">Explore story <span>↗</span></a></article>`).join('')}</div>
-   <p class="demo-note">Editorial preview cards — live newsroom publishing and verified reporting are being built.</p>
+   <div class="news-grid" id="news-grid"><div class="mh-empty">Loading verified newsroom stories…</div></div>
   </section>
-  <section class="live-section" id="live"><div class="section dark-heading"><div><div class="eyebrow">TUNE IN / WATCH NOW</div><h2>Ghana is <em>on air.</em></h2><p>One home for live video, radio and audio experiences.</p></div><span class="coming">MEDIA SERVICES IN DEVELOPMENT</span></div>
-   <div class="station-grid">${stations.map((s,i)=>`<article class="station-card ${s.color}"><div class="station-art"><span class="station-number">0${i+1}</span><span class="station-symbol">${i===0?'◖':i===1?'▶':'♫'}</span><span class="station-orbit"></span></div><div class="station-info"><small>${s.type}</small><h3>${s.name}</h3><p>${s.frequency}</p><button class="station-button" data-station="${s.name}">Explore service <span>↗</span></button></div></article>`).join('')}</div>
-   <p class="demo-note light-note">These are service previews, not active broadcast streams. Station connections will appear after deployment and rights checks.</p>
+  <section class="live-section" id="live">
+   <div class="section dark-heading"><div><div class="eyebrow">WATCH / LISTEN / DISCOVER</div><h2>Ghana is <em>on air.</em></h2><p>Browse approved TV channels, radio stations, live events and cinema in the unified player.</p></div><a class="btn primary" href="#media-hub">Open media player <span>↗</span></a></div>
+   <p class="demo-note light-note">Only approved services with confirmed rights and working playback URLs are displayed in the catalogue.</p>
   </section>
   <section class="section discover-section" id="discover"><div class="section-heading"><div><div class="eyebrow">THE MEDIA ECOSYSTEM</div><h2>More than media.<br><em>A whole ecosystem.</em></h2><p>Explore the services being brought together for Ghana.</p></div></div>
    <div class="service-grid">${modules.map(m=>`<a class="service-card" href="#about"><span class="service-number">${m[2]}</span><span class="service-arrow">↗</span><h3>${m[0]}</h3><p>${m[1]}</p></a>`).join('')}</div>
@@ -70,3 +59,4 @@ function render(){
 }
 render();
 initMediaHub(app);
+initPublicNews(app);
