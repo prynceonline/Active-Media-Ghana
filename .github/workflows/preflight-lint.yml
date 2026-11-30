@@ -1,0 +1,30 @@
+name: Deployment preflight lint
+
+on:
+  push:
+    paths:
+      - "deployment/preflight/**"
+      - ".github/workflows/preflight-lint.yml"
+  pull_request:
+    paths:
+      - "deployment/preflight/**"
+      - ".github/workflows/preflight-lint.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shell-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate Bash syntax
+        run: bash -n deployment/preflight/check-host.sh
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck
+      - name: Lint preflight script
+        run: shellcheck --severity=warning deployment/preflight/check-host.sh
