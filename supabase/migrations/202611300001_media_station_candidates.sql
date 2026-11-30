@@ -38,6 +38,7 @@ create index if not exists media_station_candidates_review_idx
   on public.media_station_candidates (candidate_status, verification_status, media_type);
 
 alter table public.media_station_candidates enable row level security;
+revoke all on public.media_station_candidates from anon;
 grant select, insert, update, delete on public.media_station_candidates to authenticated;
 
 drop policy if exists media_station_candidates_staff_read on public.media_station_candidates;
