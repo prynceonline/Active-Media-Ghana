@@ -1,0 +1,26 @@
+/* MEDIA ACTIVE GHANA — editorial thumbnail and programme-card system */
+.news-visual{height:auto;aspect-ratio:16/9;overflow:hidden;background:#18231c}
+.news-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.news-visual:after{z-index:1;background:linear-gradient(90deg,#080b08a8,transparent 75%),linear-gradient(0deg,#080b0870,transparent 70%)}
+.news-visual .visual-index,.news-visual .visual-label{z-index:2}
+.broadcast-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.broadcast-card{min-height:260px}
+.broadcast-card img{object-position:center}
+.broadcast-card.sports-card{border-color:#60413a}
+.service-card{padding:132px 22px 22px;min-height:265px;overflow:hidden}
+.service-art{position:absolute;inset:0 0 auto;height:112px;overflow:hidden;background:#172019}
+.service-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#fff 0%,transparent 76%)}
+.service-art img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .35s}
+.service-card:hover .service-art img{transform:scale(1.045)}
+.service-number,.service-arrow{position:relative;z-index:1}
+.service-card h3{position:relative;margin:17px 0 8px}
+.service-card p{position:relative}
+.mh-card-art{height:auto;aspect-ratio:16/9;position:relative;background:#111811}
+.mh-card-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#080b08a8,transparent 62%);pointer-events:none}
+.mh-card-art .mh-thumb-image{width:100%;height:100%;display:block;object-fit:cover;transition:transform .35s}
+.mh-card:hover .mh-thumb-image{transform:scale(1.045)}
+.mh-card-kind{z-index:2}
+.mh-thumb-play{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border:1px solid #ffffffb0;border-radius:50%;display:grid;place-items:center;color:#fff;background:#111a12a8;font-size:14px;padding-left:3px;opacity:.92}
+@media(max-width:1000px){.broadcast-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.broadcast-cards{grid-template-columns:1fr}.broadcast-card{min-height:230px}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service-card{min-height:245px;padding:125px 16px 18px}.service-art{height:105px}}
+@media(max-width:390px){.service-grid{grid-template-columns:1fr}.service-card{min-height:230px}}
