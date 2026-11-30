@@ -71,3 +71,6 @@ The private source review queue currently contains three institutional Africa ca
 The News Intelligence Staff Desk now includes a Ghana 16-region coverage dashboard, alongside topic, source-region and editorial coverage metrics. It reads the RLS-protected `media_news_coverage_metrics` security-invoker view; no story region is guessed from text. Current collected items are tagged Global / Other, so Ghana regional counts remain zero until verified sources and editorial metadata provide explicit regional classifications.
 
 The current Staff Desk source snapshot is versioned at `wix/desk.html`; it is not a full export of all Wix site files.
+
+
+A follow-up grant-hardening migration removes all anonymous/public privileges from the source-candidate table and grants only the minimum authenticated CRUD operations, with the existing four RLS policies enforcing staff roles.
