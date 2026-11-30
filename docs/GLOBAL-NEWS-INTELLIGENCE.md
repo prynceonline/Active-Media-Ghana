@@ -53,3 +53,15 @@ The initial production smoke-test source is the official Supabase GitHub Release
 - Review duplicate flags and all factual claims before editorial use.
 - Check `cron.job` and `cron.job_run_details` for schedule state and run history.
 - `net._http_response` is short-lived diagnostic data; the durable run ledger is `media_news_ingestion_runs`.
+
+
+## Source discovery, verification and rights governance
+
+The private `public.media_news_source_candidates` table is a staging registry. A candidate is not a live ingestion source and is not collected by the scheduled RSS job.
+
+- Editors/admins can add and manage candidates; producers can read the queue; anonymous users cannot access it.
+- `media-news-source-check` is a JWT-protected Edge Function that requires a real admin/editor profile, validates external HTTPS URLs, rejects redirects, caps feed responses at 1.5 MB, rejects XML document declarations and checks for RSS/Atom/RDF structure.
+- The verifier records technical feed status, check time, detected entry count and notes. A successful technical check does **not** certify publisher identity, accuracy, legal rights or permission to republish.
+- A candidate must be technically verified, have a recorded reuse review (`link_only_reviewed` for reviewed headline/excerpt/link use, or `permission_confirmed`), and receive editorial approval before it can be promoted into `media_news_sources`.
+- Promotion is a deliberate editor action. The scheduled collector only reads the active source registry, never the candidate queue.
+- No Ghanaian publisher feed is automatically preloaded. Confirm each publisher's terms and obtain any required permission/licence before activation.
