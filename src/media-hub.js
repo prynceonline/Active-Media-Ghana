@@ -15,10 +15,7 @@ const safeURL = value => {
     return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
   } catch { return ''; }
 };
-const approved = row => {
-  const status = String(row.status || '').toLowerCase();
-  return ['published', 'approved', 'active', 'live', 'public'].includes(status) && row.rights_confirmed === true;
-};
+const approved = row => String(row.status || '').toLowerCase() === 'published' && row.rights_confirmed === true;
 const mediaKind = (url, type) => {
   const lower = String(url).toLowerCase().split('?')[0];
   if (type === 'radio') return 'audio';
@@ -158,24 +155,31 @@ export function initMediaHub(app) {
 
   async function loadDatabase() {
     const specs = [
-      { table: 'tv_channels', kind: 'tv', title: 'name', subtitle: 'category', url: 'stream_url' },
-      { table: 'radio_stations', kind: 'radio', title: 'name', subtitle: 'genre', url: 'stream_url' },
-      { table: 'cinema_titles', kind: 'cinema', title: 'title', subtitle: 'synopsis', url: 'content_url' }
+      { table: 'tv_channels', kind: 'tv', title: 'name', subtitle: 'category', url: 'stream_url',
+        columns: 'id,name,category,stream_url,status,rights_confirmed', rights: true },
+      { table: 'radio_stations', kind: 'radio', title: 'name', subtitle: 'genre', url: 'stream_url',
+        columns: 'id,name,genre,stream_url,status,rights_confirmed', rights: true },
+      { table: 'cinema_titles', kind: 'cinema', title: 'title', subtitle: 'synopsis', url: 'content_url',
+        columns: 'id,title,synopsis,content_url,content_rating,status,rights_confirmed', rights: true },
+      { table: 'live_streams', kind: 'tv', title: 'title', subtitle: 'provider', url: 'playback_url',
+        columns: 'id,title,description,playback_url,provider,status,starts_at', liveOnly: true }
     ];
     const results = await Promise.all(specs.map(async spec => {
-      const { data, error } = await supabase.from(spec.table).select('*').limit(100);
+      let query = supabase.from(spec.table).select(spec.columns).limit(100);
+      query = spec.liveOnly ? query.eq('status', 'live') : query.eq('status', 'published').eq('rights_confirmed', true);
+      const { data, error } = await query;
       if (error) return { spec, error };
-      return { spec, data: (data || []).filter(approved).map((row, index) => {
+      return { spec, data: (data || []).filter(row => spec.liveOnly || approved(row)).map((row, index) => {
         const url = safeURL(row[spec.url]);
         if (!url) return null;
         const title = row[spec.title];
         if (!title) return null;
         return {
-          id: `${spec.kind}-${row.id || index}`, kind: spec.kind,
-          kindLabel: spec.kind === 'tv' ? 'TELEVISION' : spec.kind === 'radio' ? 'RADIO' : 'CINEMA',
-          title, subtitle: row[spec.subtitle] || 'MEDIA GHANA',
-          category: row.category || row.genre || spec.kindLabel,
-          url, image: row.thumbnail_url || row.poster_url || row.image_url || ''
+          id: `${spec.kind}-${spec.table}-${row.id || index}`, kind: spec.kind,
+          kindLabel: spec.liveOnly ? 'LIVE NOW' : spec.kind === 'tv' ? 'TELEVISION' : spec.kind === 'radio' ? 'RADIO' : 'CINEMA',
+          title, subtitle: row[spec.subtitle] || row.description || 'MEDIA GHANA',
+          category: spec.liveOnly ? 'LIVE NOW' : row.category || row.genre || spec.kind,
+          url, image: ''
         };
       }).filter(Boolean) };
     }));
