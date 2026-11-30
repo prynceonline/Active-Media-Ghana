@@ -69,11 +69,34 @@ def validate_registry(data: dict[str, Any]) -> list[str]:
                 not isinstance(value, str) or not value.startswith(("https://", "http://"))
             ):
                 errors.append(f"{prefix}.{field} must be null or an HTTP(S) URL.")
+    dependency_map = {}
     for service in services:
-        if isinstance(service, dict) and isinstance(service.get("depends_on"), list):
-            for dependency in service["depends_on"]:
-                if dependency not in ids:
-                    errors.append(f"{service.get('id', '<unknown>')} depends on unknown service {dependency}.")
+        if isinstance(service, dict) and isinstance(service.get("id"), str):
+            dependencies = service.get("depends_on", [])
+            if isinstance(dependencies, list):
+                dependency_map[service["id"]] = dependencies
+                for dependency in dependencies:
+                    if dependency not in ids:
+                        errors.append(f"{service.get('id', '<unknown>')} depends on unknown service {dependency}.")
+
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def visit(service_id: str) -> None:
+        if service_id in visiting:
+            errors.append(f"Dependency cycle detected at service {service_id}.")
+            return
+        if service_id in visited:
+            return
+        visiting.add(service_id)
+        for dependency in dependency_map.get(service_id, []):
+            if dependency in dependency_map:
+                visit(dependency)
+        visiting.remove(service_id)
+        visited.add(service_id)
+
+    for service_id in dependency_map:
+        visit(service_id)
     return errors
 
 
