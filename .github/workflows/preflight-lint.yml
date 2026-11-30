@@ -57,3 +57,4 @@ jobs:
           python3 deployment/manager/servicectl.py list
           python3 deployment/manager/servicectl.py health
           python3 deployment/manager/monitor.py report
+          python3 deployment/manager/alerts.py
