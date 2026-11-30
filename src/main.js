@@ -15,7 +15,7 @@ function render(){
  app.innerHTML=`
  <header class="header">
    <a class="brand" href="#"><span class="brand-icon">M</span><span>MEDIA <b>ACTIVE</b><small>GHANA</small></span></a>
-   <nav class="desktop-nav"><a href="#news">News</a><a href="#live">TV & Radio</a><a href="#discover">Discover</a><a href="#about">About</a></nav>
+   <nav class="desktop-nav"><a href="#news">News</a><a href="#live">TV & Radio</a><a href="#discover">Discover</a><a href="./ecosystem.html">Full Ecosystem</a><a href="#about">About</a></nav>
    <div class="header-actions"><button class="search-open" aria-label="Search">⌕</button><a class="login" href="#admin">SIGN IN</a><button class="menu-toggle" aria-label="Open menu">☰</button></div>
  </header>
  <main>
