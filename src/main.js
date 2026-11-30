@@ -14,7 +14,7 @@ const modules = [
 const app = document.querySelector('#app');
 function render(){
  app.innerHTML = `
- <div class="ghana-ribbon"><span class="flag-lockup"><img src="/media/ghana-flag.svg" alt="Ghana flag"> MADE IN GHANA</span><span>ACCRA · GHANA <i></i> STORIES WITHOUT BORDERS</span></div>
+ <div class="ghana-ribbon"><span class="flag-lockup"><img src="${import.meta.env.BASE_URL}media/ghana-flag.svg" alt="Ghana flag"> MADE IN GHANA</span><span>ACCRA · GHANA <i></i> STORIES WITHOUT BORDERS</span></div>
  <header class="header">
    <a class="brand" href="#" aria-label="MEDIA ACTIVE Ghana home"><span class="brand-icon">M</span><span>MEDIA <b>ACTIVE</b><small>GHANA</small></span></a>
    <nav class="desktop-nav" aria-label="Main navigation"><a href="#news">News</a><a href="#live">Watch & Listen</a><a href="#discover">Explore</a><a href="./ecosystem.html">Media Ecosystem</a><a href="#about">About</a></nav>
@@ -30,12 +30,12 @@ function render(){
     <div class="hero-proof"><span><b>GHANA FIRST</b> Local stories, global reach</span><span class="proof-divider"></span><span><b>ONE MEDIA HOME</b> News · TV · Radio · Film</span></div>
    </div>
    <div class="hero-art hero-broadcast-art">
-    <img class="hero-studio-graphic" src="/media/ghana-broadcast-studio.svg" alt="Illustration of a modern Ghanaian broadcast studio with cameras and Ghana's flag">
+    <img class="hero-studio-graphic" src="${import.meta.env.BASE_URL}media/ghana-broadcast-studio.svg" alt="Illustration of a modern Ghanaian broadcast studio with cameras and Ghana's flag">
     <div class="broadcast-overlay"><span class="on-air"><i></i> MEDIA GHANA</span><b>THE GHANA<br>DESK</b><small>NEWS · CULTURE · LIVE</small></div>
     <div class="floating-card"><span class="mini-live">● ON AIR</span><b>Stories that move<br>a nation forward.</b><small>Accra, Ghana · Global audience</small></div>
    </div>
   </section>
-  <div class="ticker ticker-upgraded"><span class="ticker-label"><img src="/media/ghana-flag.svg" alt=""> THE GHANA DESK</span><div><span>NEWS & CURRENT AFFAIRS</span><b>✦</b><span>SPORTS & CULTURE</span><b>✦</b><span>RADIO & LIVE TV</span><b>✦</b><span>FILM & ENTERTAINMENT</span></div></div>
+  <div class="ticker ticker-upgraded"><span class="ticker-label"><img src="${import.meta.env.BASE_URL}media/ghana-flag.svg" alt=""> THE GHANA DESK</span><div><span>NEWS & CURRENT AFFAIRS</span><b>✦</b><span>SPORTS & CULTURE</span><b>✦</b><span>RADIO & LIVE TV</span><b>✦</b><span>FILM & ENTERTAINMENT</span></div></div>
 
   <section class="section news-section" id="news">
    <div class="section-heading"><div><div class="eyebrow">THE NEWSROOM</div><h2>Ghana in the <em>headlines.</em></h2><p>Stories published by the newsroom after editorial review. Every headline links back to its source when provided.</p></div><a class="text-link" href="./ecosystem.html">OPEN NEWSROOM STATUS <span>↗</span></a></div>
@@ -45,9 +45,9 @@ function render(){
   <section class="broadcast-section" id="live">
    <div class="section broadcast-heading"><div><div class="eyebrow">WATCH · LISTEN · EXPERIENCE</div><h2>Ghana is <em>on air.</em></h2><p>Your front door to live television, radio, video and cinema. Select a destination to explore its catalogue.</p></div><a class="btn primary" href="#media-hub">Open media player <span>↗</span></a></div>
    <div class="broadcast-cards">
-    <a class="broadcast-card tv-card" href="#media-hub"><img src="/media/tv-broadcast-card.svg" alt="TV broadcast camera graphic"><span class="broadcast-label">TELEVISION</span><b>Ghana TV</b><small>Channels · Programmes · Live video</small><span class="card-arrow">↗</span></a>
-    <a class="broadcast-card radio-card" href="#media-hub"><img src="/media/radio-broadcast-card.svg" alt="Radio microphone and soundwave graphic"><span class="broadcast-label">RADIO & AUDIO</span><b>Listen in</b><small>Radio · Podcasts · Audio stories</small><span class="card-arrow">↗</span></a>
-    <a class="broadcast-card cinema-card" href="#media-hub"><img src="/media/cinema-broadcast-card.svg" alt="Cinema screen and film graphic"><span class="broadcast-label">CINEMA</span><b>Ghana Cinema</b><small>Films · Series · Documentaries</small><span class="card-arrow">↗</span></a>
+    <a class="broadcast-card tv-card" href="#media-hub"><img src="${import.meta.env.BASE_URL}media/tv-broadcast-card.svg" alt="TV broadcast camera graphic"><span class="broadcast-label">TELEVISION</span><b>Ghana TV</b><small>Channels · Programmes · Live video</small><span class="card-arrow">↗</span></a>
+    <a class="broadcast-card radio-card" href="#media-hub"><img src="${import.meta.env.BASE_URL}media/radio-broadcast-card.svg" alt="Radio microphone and soundwave graphic"><span class="broadcast-label">RADIO & AUDIO</span><b>Listen in</b><small>Radio · Podcasts · Audio stories</small><span class="card-arrow">↗</span></a>
+    <a class="broadcast-card cinema-card" href="#media-hub"><img src="${import.meta.env.BASE_URL}media/cinema-broadcast-card.svg" alt="Cinema screen and film graphic"><span class="broadcast-label">CINEMA</span><b>Ghana Cinema</b><small>Films · Series · Documentaries</small><span class="card-arrow">↗</span></a>
    </div>
    <p class="demo-note light-note">Live channels appear only after a broadcaster stream is verified, approved and rights-cleared. No placeholder stream is presented as live.</p>
   </section>
@@ -55,7 +55,7 @@ function render(){
   <section class="section discover-section" id="discover"><div class="section-heading"><div><div class="eyebrow">THE MEDIA ECOSYSTEM</div><h2>One network.<br><em>Every media experience.</em></h2><p>Tools and services designed for audiences, journalists, creators and media organisations.</p></div></div>
    <div class="service-grid">${modules.map(m=>`<a class="service-card" href="${m[4]}"><span class="service-number">${m[2]}</span><span class="service-arrow">↗</span><h3>${m[0]}</h3><p>${m[1]}</p></a>`).join('')}</div>
   </section>
-  <section class="ghana-banner" id="about"><div class="ghana-emblem"><img src="/media/ghana-flag.svg" alt="Flag of Ghana"></div><div><div class="eyebrow">PROUDLY GHANAIAN · OPEN TO THE WORLD</div><h2>Our stories.<br><em>Our stage.</em></h2><p>Built around Ghanaian audiences, creators and media organisations — with accessible design, trusted publishing and open technology.</p></div><div class="banner-side"><span>GHANA FIRST</span><b>ACCRA · GHANA</b><span>NEWS / CULTURE / IDEAS</span></div></section>
+  <section class="ghana-banner" id="about"><div class="ghana-emblem"><img src="${import.meta.env.BASE_URL}media/ghana-flag.svg" alt="Flag of Ghana"></div><div><div class="eyebrow">PROUDLY GHANAIAN · OPEN TO THE WORLD</div><h2>Our stories.<br><em>Our stage.</em></h2><p>Built around Ghanaian audiences, creators and media organisations — with accessible design, trusted publishing and open technology.</p></div><div class="banner-side"><span>GHANA FIRST</span><b>ACCRA · GHANA</b><span>NEWS / CULTURE / IDEAS</span></div></section>
  </main>
  <footer><a class="brand footer-brand" href="#"><span class="brand-icon">M</span><span>MEDIA <b>ACTIVE</b><small>GHANA</small></span></a><p>Ghana's stories. One connected platform.</p><span>© 2026 MEDIA ACTIVE GHANA</span></footer>
  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search MEDIA ACTIVE" hidden><div class="search-box"><button class="search-close" aria-label="Close search">×</button><label for="site-search">SEARCH MEDIA ACTIVE</label><input id="site-search" type="search" placeholder="Search news, radio, TV, cinema..." autocomplete="off" /><p id="search-help">Search loaded newsroom stories and approved media catalogue items.</p></div></div>
