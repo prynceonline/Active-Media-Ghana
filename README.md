@@ -77,3 +77,8 @@ A follow-up grant-hardening migration removes all anonymous/public privileges fr
 
 
 Editors/admins can now classify individual story leads by one of Ghana's 16 regions, wider geography or topic from the Staff Desk. These changes update existing metadata only and do not publish stories or bypass editorial approval.
+
+
+### Owncast live-streaming deployment package
+
+A source-controlled Docker Compose deployment package is available at [deploy/owncast](deploy/owncast/README.md). It runs Owncast 0.3.0 behind Caddy HTTPS, keeps the web/admin interface on the private Docker network, publishes RTMP ingest on TCP 1935, and persists Owncast data. Production deployment still requires a persistent Linux/Docker server, a configured DNS hostname and firewall access; the package is not marked live until the documented verification checklist passes.
