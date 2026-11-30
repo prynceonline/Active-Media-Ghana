@@ -165,7 +165,7 @@ $('rssSourceList').innerHTML=(candidateMarkup?'<h4>Source discovery and verifica
    '<div class="note" style="margin:5px 0"><a href="'+esc(s.site_url)+'" target="_blank" rel="noopener">Publisher site ↗</a> · <a href="'+esc(s.feed_url)+'" target="_blank" rel="noopener">Feed ↗</a></div>'+
    '<div class="note">Last checked: '+stamp(s.last_fetched_at)+' · '+esc(s.last_status||'Not checked')+(s.last_error?' · '+esc(s.last_error):'')+'</div>'+
    (canEdit?'<div class="row" style="margin-top:8px"><button class="btn2" data-feed-toggle="'+s.id+'" data-active="'+s.is_active+'">'+(s.is_active?'Pause feed':'Activate feed')+'</button></div>':'')+
-   '</div>').join(''):'<p class="note">No shared RSS sources configured yet. Add verified feeds above to start scheduled collection.</p>';
+   '</div>').join(''):'<p class="note">No shared RSS sources configured yet. Add verified feeds above to start scheduled collection.</p>');
 
   const q=($('intelSearch')?.value||'').toLowerCase(),filter=$('intelStatus')?.value||'';
   const shown=items.filter(x=>(!filter||x.review_status===filter)&&(!q||(x.title+' '+(sourceMap.get(x.source_id)||'')).toLowerCase().includes(q)));
