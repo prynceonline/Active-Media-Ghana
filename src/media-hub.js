@@ -288,7 +288,7 @@ export async function initPublicNews(app) {
   const formatDate = value => value ? new Intl.DateTimeFormat('en-GH', { dateStyle: 'medium' }).format(new Date(value)) : 'Recently published';
   try {
     const { data, error } = await supabase.from('news_articles')
-      .select('id,slug,headline,summary,source_name,source_url,published_at,thumbnail_url,thumbnail_alt,thumbnail_credit,thumbnail_rights_confirmed')
+      .select('id,slug,headline,summary,source_name,source_url,published_at')
       .eq('status', 'published')
       .order('published_at', { ascending: false })
       .limit(6);
@@ -303,14 +303,8 @@ export async function initPublicNews(app) {
       const summary = escapeHTML(story.summary || 'Read the verified newsroom update.');
       const sourceName = escapeHTML(story.source_name || 'MEDIA GHANA');
       const date = escapeHTML(formatDate(story.published_at));
-      const thumbnail = story.thumbnail_rights_confirmed === true ? safeURL(story.thumbnail_url) : '';
-      const thumbnailAlt = escapeHTML(story.thumbnail_alt || `Editorial image for ${story.headline || 'this story'}`);
-      const thumbnailCredit = escapeHTML(story.thumbnail_credit || '');
-      const imageMarkup = thumbnail
-        ? `<img src="${escapeHTML(thumbnail)}" alt="${thumbnailAlt}" loading="lazy" decoding="async"><span class="news-photo-credit">${thumbnailCredit}</span>`
-        : `<img src="${import.meta.env.BASE_URL}media/news-editorial-template.svg" alt="MEDIA ACTIVE Ghana newsroom artwork" loading="lazy" decoding="async">`;
       return `<article class="news-card">
-        <div class="news-visual ${['gold','green','purple'][index % 3]} ${thumbnail ? 'has-editorial-photo' : 'has-brand-art'}">${imageMarkup}<span class="visual-index">NEWS / 0${index + 1}</span><span class="visual-label">PUBLISHED</span></div>
+        <div class="news-visual ${['gold','green','purple'][index % 3]}"><img src="${import.meta.env.BASE_URL}media/news-editorial-template.svg" alt="MEDIA ACTIVE Ghana newsroom editorial artwork" loading="lazy"><span class="visual-index">NEWS / 0${index + 1}</span><span class="visual-label">PUBLISHED</span></div>
         <div class="news-meta"><b>NEWSROOM</b><span>${date}</span></div>
         <h3>${title}</h3><p>${summary}</p>
         ${source ? `<a class="read-link" href="${escapeHTML(source)}" target="_blank" rel="noopener noreferrer">Read at source <span>↗</span></a>` : `<span class="read-link">${sourceName}</span>`}
