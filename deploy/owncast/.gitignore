@@ -1,0 +1,9 @@
+# Local deployment secrets
+.env
+
+# Persistent runtime data and backups
+owncast-data/
+backups/
+
+# Temporary files
+*.tmp
