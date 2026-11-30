@@ -74,3 +74,6 @@ The current Staff Desk source snapshot is versioned at `wix/desk.html`; it is no
 
 
 A follow-up grant-hardening migration removes all anonymous/public privileges from the source-candidate table and grants only the minimum authenticated CRUD operations, with the existing four RLS policies enforcing staff roles.
+
+
+Editors/admins can now classify individual story leads by one of Ghana's 16 regions, wider geography or topic from the Staff Desk. These changes update existing metadata only and do not publish stories or bypass editorial approval.
