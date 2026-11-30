@@ -1,0 +1,43 @@
+name: active-media-owncast
+
+services:
+  owncast:
+    image: owncast/owncast:latest
+    container_name: active-media-owncast
+    restart: unless-stopped
+    ports:
+      - "1935:1935"
+    expose:
+      - "8080"
+    volumes:
+      - owncast-data:/app/data
+    networks:
+      - media-edge
+
+  caddy:
+    image: caddy:2
+    container_name: active-media-caddy
+    restart: unless-stopped
+    depends_on:
+      - owncast
+    environment:
+      MEDIA_DOMAIN: ${MEDIA_DOMAIN:?Set MEDIA_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - media-edge
+
+volumes:
+  owncast-data:
+  caddy-data:
+  caddy-config:
+
+networks:
+  media-edge:
+    driver: bridge
