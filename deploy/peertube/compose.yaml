@@ -1,0 +1,65 @@
+# Official PeerTube production stack adapted to pin the server at v8.3.2.
+# Dedicated host/IP required: this stack binds TCP 80, 443 and 1935.
+services:
+  webserver:
+    image: chocobozzz/peertube-webserver:latest
+    env_file: [.env]
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./docker-volume/nginx/peertube:/etc/nginx/conf.d/peertube.template:ro
+      - assets:/var/www/peertube/peertube-latest/client/dist:ro
+      - ./docker-volume/data:/var/www/peertube/storage
+      - certbot-www:/var/www/certbot
+      - ./docker-volume/certbot/conf:/etc/letsencrypt
+      - ./docker-volume/nginx-logs:/var/log/nginx
+    depends_on: [peertube]
+    restart: unless-stopped
+  certbot:
+    image: certbot/certbot:latest
+    volumes:
+      - ./docker-volume/certbot/conf:/etc/letsencrypt
+      - certbot-www:/var/www/certbot
+    restart: unless-stopped
+    entrypoint: ["sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot; sleep 12h; done"]
+    depends_on: [webserver]
+  webserver-reloader:
+    image: alpine:3.22
+    command: ["sh", "-c", "trap exit TERM; while :; do sleep 21600; kill -HUP 1; done"]
+    pid: "service:webserver"
+    depends_on: [webserver]
+    restart: unless-stopped
+  peertube:
+    image: chocobozzz/peertube:v8.3.2
+    env_file: [.env]
+    networks:
+      default:
+        ipv4_address: 172.28.0.42
+    ports: ["1935:1935/tcp"]
+    volumes:
+      - assets:/app/client/dist
+      - ./docker-volume/data:/data
+      - ./docker-volume/config:/config
+    depends_on: [postgres, redis, postfix]
+    restart: unless-stopped
+  postgres:
+    image: postgres:17-alpine
+    env_file: [.env]
+    volumes: ["./docker-volume/db:/var/lib/postgresql/data"]
+    restart: unless-stopped
+  redis:
+    image: redis:8-alpine
+    volumes: ["./docker-volume/redis:/data"]
+    restart: unless-stopped
+  postfix:
+    image: mwader/postfix-relay:latest
+    env_file: [.env]
+    volumes: ["./docker-volume/opendkim/keys:/etc/opendkim/keys"]
+    restart: unless-stopped
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+volumes:
+  assets:
+  certbot-www:
