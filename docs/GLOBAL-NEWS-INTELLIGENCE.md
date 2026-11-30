@@ -65,3 +65,14 @@ The private `public.media_news_source_candidates` table is a staging registry. A
 - A candidate must be technically verified, have a recorded reuse review (`link_only_reviewed` for reviewed headline/excerpt/link use, or `permission_confirmed`), and receive editorial approval before it can be promoted into `media_news_sources`.
 - Promotion is a deliberate editor action. The scheduled collector only reads the active source registry, never the candidate queue.
 - No Ghanaian publisher feed is automatically preloaded. Confirm each publisher's terms and obtain any required permission/licence before activation.
+
+
+## Initial regional source candidates
+
+Three official institutional feed candidates have been placed in the private review queue:
+
+- UN News — Africa: `https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml`
+- WHO Africa — Press Releases: `https://www.afro.who.int/rss/featured-news.xml`
+- WHO Africa — Emergencies: `https://www.afro.who.int/rss/emergencies.xml`
+
+These are candidates only, not active sources. The UN lists its regional feeds on its official RSS page. WHO Africa lists its feeds and states that RSS use is subject to its copyright notice. Each feed must pass the Staff Desk technical check and separate reuse-rights and editorial review before promotion. Ghanaian publisher onboarding remains a priority; no unofficial or unverified Ghana feed has been enabled.
