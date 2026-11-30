@@ -19,9 +19,7 @@
       "host_group": "media-live",
       "public_url": null,
       "health_url": null,
-      "depends_on": [
-        "caddy"
-      ],
+      "depends_on": [],
       "notes": "Deployment template exists; server, DNS and live-stream tests are still pending."
     },
     {
