@@ -3,12 +3,12 @@ import './homepage-upgrade.css';
 import { initMediaHub, initPublicNews } from './media-hub.js';
 
 const modules = [
-  ['Newsroom','Verified reporting, editorial review and trusted publishing','01','news'],
-  ['Ghana TV','Live television, programmes and video','02','tv'],
-  ['Radio & Audio','Radio, podcasts and audio stories','03','radio'],
-  ['Ghana Cinema','Films, series and documentaries','04','cinema'],
-  ['Studio','Production, creators and media assets','05','studio'],
-  ['Advertising','Campaigns, sponsors and business promotions','06','ads']
+  ['Newsroom','Verified reporting, editorial review and trusted publishing','01','news','#news'],
+  ['Ghana TV','Live television, programmes and video','02','tv','#media-hub'],
+  ['Radio & Audio','Radio, podcasts and audio stories','03','radio','#media-hub'],
+  ['Ghana Cinema','Films, series and documentaries','04','cinema','#media-hub'],
+  ['Studio','Production, creators and media assets','05','studio','./ecosystem.html'],
+  ['Advertising','Campaigns, sponsors and business promotions','06','ads','./ecosystem.html']
 ];
 
 const app = document.querySelector('#app');
@@ -18,7 +18,7 @@ function render(){
  <header class="header">
    <a class="brand" href="#" aria-label="MEDIA ACTIVE Ghana home"><span class="brand-icon">M</span><span>MEDIA <b>ACTIVE</b><small>GHANA</small></span></a>
    <nav class="desktop-nav" aria-label="Main navigation"><a href="#news">News</a><a href="#live">Watch & Listen</a><a href="#discover">Explore</a><a href="./ecosystem.html">Media Ecosystem</a><a href="#about">About</a></nav>
-   <div class="header-actions"><button class="search-open" aria-label="Search">⌕</button><a class="login" href="#admin">SIGN IN</a><button class="menu-toggle" aria-label="Open menu">☰</button></div>
+   <div class="header-actions"><button class="search-open" aria-label="Open site search" aria-haspopup="dialog">⌕</button><a class="login" href="./ecosystem.html">PLATFORM STATUS</a><button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button></div>
  </header>
  <main>
   <section class="hero hero-upgraded">
@@ -38,7 +38,7 @@ function render(){
   <div class="ticker ticker-upgraded"><span class="ticker-label"><img src="/media/ghana-flag.svg" alt=""> THE GHANA DESK</span><div><span>NEWS & CURRENT AFFAIRS</span><b>✦</b><span>SPORTS & CULTURE</span><b>✦</b><span>RADIO & LIVE TV</span><b>✦</b><span>FILM & ENTERTAINMENT</span></div></div>
 
   <section class="section news-section" id="news">
-   <div class="section-heading"><div><div class="eyebrow">THE NEWSROOM</div><h2>Ghana in the <em>headlines.</em></h2><p>Stories published by the newsroom after editorial review. Every headline links back to its source when provided.</p></div><a class="text-link" href="./ecosystem.html">OPEN NEWSROOM <span>↗</span></a></div>
+   <div class="section-heading"><div><div class="eyebrow">THE NEWSROOM</div><h2>Ghana in the <em>headlines.</em></h2><p>Stories published by the newsroom after editorial review. Every headline links back to its source when provided.</p></div><a class="text-link" href="./ecosystem.html">OPEN NEWSROOM STATUS <span>↗</span></a></div>
    <div class="news-grid" id="news-grid"><div class="mh-empty">Loading verified newsroom stories…</div></div>
   </section>
 
@@ -53,19 +53,36 @@ function render(){
   </section>
 
   <section class="section discover-section" id="discover"><div class="section-heading"><div><div class="eyebrow">THE MEDIA ECOSYSTEM</div><h2>One network.<br><em>Every media experience.</em></h2><p>Tools and services designed for audiences, journalists, creators and media organisations.</p></div></div>
-   <div class="service-grid">${modules.map(m=>`<a class="service-card" href="#about"><span class="service-number">${m[2]}</span><span class="service-arrow">↗</span><h3>${m[0]}</h3><p>${m[1]}</p></a>`).join('')}</div>
+   <div class="service-grid">${modules.map(m=>`<a class="service-card" href="${m[4]}"><span class="service-number">${m[2]}</span><span class="service-arrow">↗</span><h3>${m[0]}</h3><p>${m[1]}</p></a>`).join('')}</div>
   </section>
   <section class="ghana-banner" id="about"><div class="ghana-emblem"><img src="/media/ghana-flag.svg" alt="Flag of Ghana"></div><div><div class="eyebrow">PROUDLY GHANAIAN · OPEN TO THE WORLD</div><h2>Our stories.<br><em>Our stage.</em></h2><p>Built around Ghanaian audiences, creators and media organisations — with accessible design, trusted publishing and open technology.</p></div><div class="banner-side"><span>GHANA FIRST</span><b>ACCRA · GHANA</b><span>NEWS / CULTURE / IDEAS</span></div></section>
  </main>
  <footer><a class="brand footer-brand" href="#"><span class="brand-icon">M</span><span>MEDIA <b>ACTIVE</b><small>GHANA</small></span></a><p>Ghana's stories. One connected platform.</p><span>© 2026 MEDIA ACTIVE GHANA</span></footer>
- <div class="search-panel" hidden><div class="search-box"><button class="search-close">×</button><label for="site-search">SEARCH MEDIA ACTIVE</label><input id="site-search" placeholder="Search news, radio, TV, cinema..." /><p>Search across the MEDIA GHANA ecosystem.</p></div></div>
+ <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search MEDIA ACTIVE" hidden><div class="search-box"><button class="search-close" aria-label="Close search">×</button><label for="site-search">SEARCH MEDIA ACTIVE</label><input id="site-search" type="search" placeholder="Search news, radio, TV, cinema..." autocomplete="off" /><p id="search-help">Search loaded newsroom stories and approved media catalogue items.</p></div></div>
  <div class="toast" role="status" aria-live="polite"></div>
  `;
  const panel=app.querySelector('.search-panel');
- app.querySelector('.search-open').onclick=()=>{panel.hidden=false;app.querySelector('#site-search').focus()};
- app.querySelector('.search-close').onclick=()=>panel.hidden=true;
- panel.onclick=e=>{if(e.target===panel)panel.hidden=true};
- app.querySelector('.menu-toggle').onclick=()=>app.querySelector('.desktop-nav').classList.toggle('nav-open');
+ const searchInput=app.querySelector('#site-search');
+ const openSearch=app.querySelector('.search-open');
+ const closeSearch=app.querySelector('.search-close');
+ const menuToggle=app.querySelector('.menu-toggle');
+ const nav=app.querySelector('.desktop-nav');
+ const toast=app.querySelector('.toast');
+ const close=()=>{panel.hidden=true;openSearch.focus()};
+ openSearch.onclick=()=>{panel.hidden=false;searchInput.focus()};
+ closeSearch.onclick=close;
+ panel.onclick=e=>{if(e.target===panel)close()};
+ menuToggle.onclick=()=>{const expanded=menuToggle.getAttribute('aria-expanded')==='true';menuToggle.setAttribute('aria-expanded',String(!expanded));nav.classList.toggle('nav-open',!expanded)};
+ nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('nav-open');menuToggle.setAttribute('aria-expanded','false')}));
+ searchInput.addEventListener('input',()=>{
+   const query=searchInput.value.trim().toLocaleLowerCase();
+   const cards=[...app.querySelectorAll('.news-card, .mh-card')];
+   let matches=0;
+   cards.forEach(card=>{const found=!query||card.textContent.toLocaleLowerCase().includes(query);card.hidden=!found;if(found)matches++});
+   app.querySelector('#search-help').textContent=query ? (cards.length ? `${matches} matching item${matches===1?'':'s'} in the loaded newsroom and media catalogue.` : 'Media catalogue is still loading. Try again in a moment.') : 'Search loaded newsroom stories and approved media catalogue items.';
+ });
+ searchInput.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'){const first=app.querySelector('.news-card:not([hidden]), .mh-card:not([hidden])');if(first){close();first.scrollIntoView({behavior:'smooth',block:'center'})}}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)close()},{once:false});
 }
 render();
 initMediaHub(app);
