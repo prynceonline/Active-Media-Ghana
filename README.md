@@ -89,6 +89,12 @@ A source-controlled Docker Compose deployment package is available at [deploy/ow
 A separate official-stack-based PeerTube v8.3.2 deployment package is available at [deploy/peertube](deploy/peertube/README.md). It includes PostgreSQL, Redis, the official webserver/Certbot flow, persistent media storage, environment template, operations notes, health check and GitHub Compose validation. It requires a dedicated host/IP because the default stack binds ports 80 and 443; it must not be started on the same public IP as the existing Owncast proxy. Source configuration is committed only; production deployment and runtime verification remain pending.
 
 
+### Ghana broadcaster discovery and station approvals
+
+The staff desk includes a private broadcaster discovery directory backed by `media_station_candidates`. It tracks official broadcaster pages, NCA references, direct stream evidence, permission status and review history. The first eight Multimedia Group candidates are seeded as pending: Joy FM, Adom FM, Hitz FM, Asempa FM, Luv FM, Nhyira FM, Joy News and Adom TV. No direct stream URL or rebroadcast permission is assumed.
+
+Editors may promote a verified candidate with granted rights into the existing TV/radio approval queue. Promotion creates a pending record with `rights_confirmed = false`; it does not make the station public. Public visibility still requires the existing RLS conditions. See [broadcaster discovery and verification](docs/broadcaster-discovery.md) and [the migration](supabase/migrations/202611300001_media_station_candidates.sql).
+
 ### Unified media player and content hub
 
 The public application now includes a single responsive player and catalogue module at `src/media-hub.js`:
