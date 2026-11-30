@@ -27,6 +27,13 @@ class RegistryValidationTests(unittest.TestCase):
         errors = servicectl.validate_registry(registry)
         self.assertTrue(any("unknown service" in error for error in errors))
 
+    def test_dependency_cycles_are_rejected(self):
+        registry = servicectl.load_registry()
+        registry["services"][0]["depends_on"] = ["caddy"]
+        registry["services"][1]["depends_on"] = ["owncast"]
+        errors = servicectl.validate_registry(registry)
+        self.assertTrue(any("Dependency cycle detected" in error for error in errors))
+
     def test_invalid_url_is_rejected(self):
         registry = servicectl.load_registry()
         registry["services"][0]["health_url"] = "not-a-url"
