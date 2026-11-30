@@ -92,3 +92,10 @@ The Wix Staff Desk file snapshot is versioned at `wix/desk.html`. This is a snap
 ### Source-candidate Data API grants
 
 A follow-up hardening migration explicitly revokes all table privileges from PUBLIC, anon and authenticated, then grants only SELECT, INSERT, UPDATE and DELETE to authenticated staff. The four RLS policies continue to enforce the admin/editor/producer distinctions; anonymous access is not granted. See `supabase/migrations/20261130155600_lock_down_source_candidate_api_grants.sql`.
+
+
+## Editor-controlled regional and topic classification
+
+The News Intelligence story cards now provide authenticated editors/admins with direct region and topic selectors, in addition to the existing editorial review-status control. Region choices include Ghana's 16 regions plus West Africa, Africa, Global and Unclassified. Topic choices cover politics, governance, business, economy, education, health, courts/crime, sports, entertainment, technology, environment, agriculture, transport, culture, humanitarian and other.
+
+Changes write only to the existing `media_news_items.region` and `topic` fields. Producers remain read-only. Classification does not publish a story or change its review status. The coverage dashboard recalculates from the recorded metadata on refresh.
