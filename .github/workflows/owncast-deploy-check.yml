@@ -1,0 +1,33 @@
+name: Owncast deployment checks
+
+on:
+  pull_request:
+    paths:
+      - "deploy/owncast/**"
+      - ".github/workflows/owncast-deploy-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "deploy/owncast/**"
+      - ".github/workflows/owncast-deploy-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Validate shell syntax
+        run: |
+          sh -n deploy/owncast/health-check.sh
+          sh -n deploy/owncast/backup.sh
+
+      - name: Validate Docker Compose configuration
+        working-directory: deploy/owncast
+        env:
+          MEDIA_STREAM_DOMAIN: live.example.com
+        run: docker compose config --quiet
