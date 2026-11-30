@@ -5,7 +5,9 @@ on:
     paths:
       - "deployment/preflight/**"
       - "deployment/operations/**"
-      - "deployment/manager/**"\n      - "deployment/manager/tests/**"\n      - "deployment/manager/MONITORING.md"
+      - "deployment/manager/**"
+      - "deployment/manager/tests/**"
+      - "deployment/manager/MONITORING.md"
       - "config/services.json"
       - ".github/workflows/preflight-lint.yml"
   pull_request:
