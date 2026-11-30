@@ -9,4 +9,7 @@ dist/
 backups/
 *.tar.gz
 *.tar.gz.sha256
-\n# Local monitoring history and generated operations reports.\ndata/monitoring/*.jsonl\nreports/operations.html\n
+
+# Local monitoring history and generated operations reports.
+data/monitoring/*.jsonl
+reports/operations.html
