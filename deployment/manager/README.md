@@ -20,6 +20,10 @@ python3 deployment/manager/servicectl.py health --timeout 5
 
 The checker only makes outbound HTTP requests to explicitly configured health URLs. It never guesses domains or probes arbitrary hosts. With the current null endpoint values, it reports NOT CONFIGURED and exits successfully because no production endpoint exists yet.
 
+## Incident and alert management
+
+See [ALERTS.md](ALERTS.md) for threshold-based incident detection. Evaluate with `python3 deployment/manager/alerts.py` (dry run); add `--apply` only to record incident transitions. External notifications remain disabled.
+
 ## Monitoring and operations report
 
 See [MONITORING.md](MONITORING.md) for the event-history collector, observed-check reporting and local static admin report. These commands remain server-independent and do not create a public admin endpoint.
