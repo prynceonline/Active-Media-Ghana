@@ -45,6 +45,12 @@ class AdminTests(unittest.TestCase):
         open_items = admin.open_incidents(records)
         self.assertEqual([item["service_id"] for item in open_items], ["radio"])
 
+    def test_module_evidence_link_is_visible(self):
+        self.modules["modules"][0]["evidence"] = "docs/example.md"
+        html = admin.build_html(self.modules, self.services, [], [], "2026-11-30T00:00:00+00:00")
+        self.assertIn("View implementation / evidence", html)
+        self.assertIn("blob/main/docs/example.md", html)
+
     def test_generated_report_is_written(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "admin" / "index.html"
