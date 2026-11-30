@@ -6,7 +6,7 @@ services:
     env_file: [.env]
     ports: ["80:80", "443:443"]
     volumes:
-      - ./docker-volume/nginx/peertube:/etc/nginx/conf.d/peertube.template:ro
+      - ./docker-volume/nginx/peertube:/etc/nginx/conf.d/peertube.template
       - assets:/var/www/peertube/peertube-latest/client/dist:ro
       - ./docker-volume/data:/var/www/peertube/storage
       - certbot-www:/var/www/certbot
