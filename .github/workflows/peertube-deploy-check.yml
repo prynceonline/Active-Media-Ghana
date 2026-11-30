@@ -1,0 +1,27 @@
+name: PeerTube deployment configuration check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "deploy/peertube/**"
+      - ".github/workflows/peertube-deploy-check.yml"
+  pull_request:
+    paths:
+      - "deploy/peertube/**"
+      - ".github/workflows/peertube-deploy-check.yml"
+
+jobs:
+  compose-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare validation environment
+        working-directory: deploy/peertube
+        run: |
+          cp .env.example .env
+          sed -i 's/CHANGE_ME_LONG_RANDOM_DATABASE_PASSWORD/validation-only-password/g' .env
+          sed -i 's/CHANGE_ME_GENERATE_WITH_OPENSSL_RAND_HEX_32/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef/g' .env
+      - name: Validate Compose configuration
+        working-directory: deploy/peertube
+        run: docker compose --env-file .env config --quiet
