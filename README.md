@@ -87,3 +87,18 @@ A source-controlled Docker Compose deployment package is available at [deploy/ow
 ### PeerTube video library deployment package
 
 A separate official-stack-based PeerTube v8.3.2 deployment package is available at [deploy/peertube](deploy/peertube/README.md). It includes PostgreSQL, Redis, the official webserver/Certbot flow, persistent media storage, environment template, operations notes, health check and GitHub Compose validation. It requires a dedicated host/IP because the default stack binds ports 80 and 443; it must not be started on the same public IP as the existing Owncast proxy. Source configuration is committed only; production deployment and runtime verification remain pending.
+
+
+### Unified media player and content hub
+
+The public application now includes a single responsive player and catalogue module at `src/media-hub.js`:
+
+- HLS playback powered by the open-source HLS.js library, with native browser playback fallback where supported.
+- Radio/audio playback through the browser media element.
+- Optional PeerTube video discovery and embed playback using the public PeerTube REST API.
+- TV, radio and cinema catalogues read from the existing Supabase tables; only records with an approved/public status **and** `rights_confirmed = true` are displayed.
+- Search and category filters; playback errors are surfaced instead of pretending a stream is live.
+
+Set `VITE_PEERTUBE_URL` to the deployed PeerTube instance URL in the local `.env` or GitHub Actions repository variable to enable the video library. The PeerTube service must permit the site's origin to access its API and thumbnails. HLS sources must be reachable over HTTPS and permit cross-origin segment requests. The player is implemented, but no catalogue items or broadcast streams are invented: real playback requires approved database records and working source URLs.
+
+The browser build and deployment workflows compile this module. Successful compilation does not by itself prove that external broadcasters, PeerTube, Supabase public-read policies or live playback are operational.
