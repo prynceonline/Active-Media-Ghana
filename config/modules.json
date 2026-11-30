@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "project": "ACTIVE MEDIA GHANA",
+  "modules": [
+    {"id":"newsroom","name":"Newsroom","category":"publishing","status":"foundation_in_progress","description":"Editorial intake, fact-checking, approval, publishing and corrections.","next_step":"Design newsroom content workflow and editorial permissions."},
+    {"id":"television","name":"Television","category":"broadcast","status":"foundation_in_progress","description":"Live channel scheduling, streaming distribution and programme information.","next_step":"Deploy and verify Owncast on a suitable host."},
+    {"id":"radio","name":"Radio","category":"broadcast","status":"runbook_ready","description":"Internet radio, station scheduling, playlists and AutoDJ.","next_step":"Provision a dedicated or isolated AzuraCast host."},
+    {"id":"studio","name":"Studio & Production","category":"production","status":"planned","description":"Production planning, media ingest, editing hand-off and asset management.","next_step":"Define production workflow and media storage requirements."},
+    {"id":"cinema","name":"Cinema & On-Demand","category":"video","status":"planned","description":"On-demand programmes, films, series, catalogue and playback.","next_step":"Design PeerTube integration and media storage architecture."},
+    {"id":"social","name":"Social Publishing","category":"distribution","status":"planned","description":"Prepare, approve and distribute content to connected social channels.","next_step":"Define platform integrations and per-channel publishing permissions."},
+    {"id":"advertising","name":"Advertising","category":"revenue","status":"planned","description":"Campaigns, placements, sponsorship inventory and delivery reporting.","next_step":"Define advertising inventory, approval and reporting rules."},
+    {"id":"analytics","name":"Analytics","category":"intelligence","status":"foundation_in_progress","description":"Service observations, incident history and future audience reporting.","next_step":"Connect verified audience metrics after media services are live."},
+    {"id":"administration","name":"Administration","category":"control","status":"foundation_in_progress","description":"Service registry, monitoring, incidents, access governance and audit trail.","next_step":"Add authenticated operator access after selecting a deployment host."},
+    {"id":"public_front_door","name":"Public Front Door","category":"web","status":"preserve_existing","description":"Existing Wix public site remains the public entry point.","next_step":"Connect only verified public service URLs; do not replace Wix."}
+  ]
+}
