@@ -9,6 +9,7 @@ on:
       - "deployment/manager/tests/**"
       - "deployment/manager/MONITORING.md"
       - "config/services.json"
+      - "config/modules.json"
       - ".github/workflows/preflight-lint.yml"
   pull_request:
     paths:
@@ -58,3 +59,4 @@ jobs:
           python3 deployment/manager/servicectl.py health
           python3 deployment/manager/monitor.py report
           python3 deployment/manager/alerts.py
+          python3 deployment/manager/admin.py --output /tmp/active-media-admin.html
