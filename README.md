@@ -61,3 +61,6 @@ The Wix-hosted staff desk now includes the shared News Intelligence workspace. E
 ### Source discovery and verification governance
 
 The News Intelligence workspace now includes a private source-candidate registry and a JWT-protected `media-news-source-check` Edge Function. Candidates must pass a live HTTPS feed/XML check, undergo separate reuse-rights review and receive editorial approval before an editor can promote them into the active 15-minute collection network. Technical feed verification is not a guarantee of publisher identity, accuracy or legal reuse rights. The candidate migration and verifier source are versioned in this repository.
+
+
+The private source review queue currently contains three institutional Africa candidates (UN News Africa and two WHO Africa feeds). They remain pending technical checks and reuse-rights/editorial review; none has been activated automatically.
