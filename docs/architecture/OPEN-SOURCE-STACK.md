@@ -22,7 +22,7 @@
 | Source control | GitHub | Version history and deployment source | Existing repository |
 | Public front door | Wix | Public brand, navigation and service discovery | Preserve existing site |
 
-## Deployment topology
+## Central service registry\n\nThe machine-readable registry is `config/services.json`. Validate and inspect it with the dependency-free Python manager:\n\n\`\`\`bash\npython3 deployment/manager/servicectl.py validate\npython3 deployment/manager/servicectl.py list\npython3 deployment/manager/servicectl.py health\n\`\`\`\n\nOnly configure a `health_url` after a real endpoint exists and is controlled by the project. The manager checks only explicitly registered HTTP(S) endpoints. It does not deploy or restart services.\n\n## Deployment topology
 
 The media services should be isolated by workload and resource needs. Owncast and Caddy are the first deployment unit. AzuraCast should be deployed using its official installer on a separate clean host or isolated server allocation, unless a later capacity and port review explicitly approves co-location. PeerTube requires its own database, cache, storage and media-processing capacity. Do not combine every service into one large Compose file.
 
