@@ -1,5 +1,6 @@
 import './styles.css';
 import './homepage-upgrade.css';
+import './media-showcase.css';
 import { initMediaHub, initPublicNews } from './media-hub.js';
 
 const modules = [
