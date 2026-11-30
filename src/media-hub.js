@@ -25,17 +25,36 @@ const mediaKind = (url, type) => {
   return type === 'cinema' ? 'video' : 'hls';
 };
 
+const TEMPLATE_IMAGES = {
+  tv: `${import.meta.env.BASE_URL}media/tv-broadcast-card.svg`,
+  radio: `${import.meta.env.BASE_URL}media/podcast-audio-template.svg`,
+  cinema: `${import.meta.env.BASE_URL}media/cinema-broadcast-card.svg`,
+  peertube: `${import.meta.env.BASE_URL}media/studio-production-template.svg`
+};
+const resolveAssetImage = asset => {
+  if (!asset || asset.visibility !== 'public') return '';
+  const metadata = asset.metadata || {};
+  const direct = safeURL(metadata.public_url || metadata.image_url || metadata.thumbnail_url || metadata.url);
+  if (direct) return direct;
+  const bucket = metadata.bucket || metadata.bucket_name;
+  if (bucket && asset.storage_path) {
+    return safeURL(supabase.storage.from(bucket).getPublicUrl(asset.storage_path).data?.publicUrl);
+  }
+  return '';
+};
+
 function cardMarkup(item) {
   const category = escapeHTML(item.category || item.kindLabel || item.kind.toUpperCase());
   const title = escapeHTML(item.title);
   const subtitle = escapeHTML(item.subtitle || 'MEDIA GHANA');
   const id = escapeHTML(item.id);
-  const image = safeURL(item.image);
+  const image = safeURL(item.image) || TEMPLATE_IMAGES[item.kind] || TEMPLATE_IMAGES.tv;
   return `
     <article class="mh-card" data-category="${escapeHTML(item.kind)}">
       <div class="mh-card-art">
-        ${image ? `<img src="${escapeHTML(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="mh-card-mark">GH</span>'}
+        <img class="mh-thumb-image" src="${escapeHTML(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">
         <span class="mh-card-kind">${category}</span>
+        <span class="mh-thumb-play" aria-hidden="true">▶</span>
       </div>
       <div class="mh-card-body">
         <h3>${title}</h3><p>${subtitle}</p>
@@ -156,11 +175,11 @@ export function initMediaHub(app) {
   async function loadDatabase() {
     const specs = [
       { table: 'tv_channels', kind: 'tv', title: 'name', subtitle: 'category', url: 'stream_url',
-        columns: 'id,name,category,stream_url,status,rights_confirmed', rights: true },
+        columns: 'id,name,category,stream_url,status,rights_confirmed,media_asset:media_assets!tv_channels_logo_asset_id_fkey(storage_path,visibility,metadata)', rights: true },
       { table: 'radio_stations', kind: 'radio', title: 'name', subtitle: 'genre', url: 'stream_url',
         columns: 'id,name,genre,stream_url,status,rights_confirmed', rights: true },
       { table: 'cinema_titles', kind: 'cinema', title: 'title', subtitle: 'synopsis', url: 'content_url',
-        columns: 'id,title,synopsis,content_url,content_rating,status,rights_confirmed', rights: true },
+        columns: 'id,title,synopsis,content_url,content_rating,status,rights_confirmed,media_asset:media_assets!cinema_titles_poster_asset_id_fkey(storage_path,visibility,metadata)', rights: true },
       { table: 'live_streams', kind: 'tv', title: 'title', subtitle: 'provider', url: 'playback_url',
         columns: 'id,title,description,playback_url,provider,status,starts_at', liveOnly: true }
     ];
@@ -179,7 +198,7 @@ export function initMediaHub(app) {
           kindLabel: spec.liveOnly ? 'LIVE NOW' : spec.kind === 'tv' ? 'TELEVISION' : spec.kind === 'radio' ? 'RADIO' : 'CINEMA',
           title, subtitle: row[spec.subtitle] || row.description || 'MEDIA GHANA',
           category: spec.liveOnly ? 'LIVE NOW' : row.category || row.genre || spec.kind,
-          url, image: ''
+          url, image: resolveAssetImage(row.media_asset)
         };
       }).filter(Boolean) };
     }));
@@ -285,7 +304,7 @@ export async function initPublicNews(app) {
       const sourceName = escapeHTML(story.source_name || 'MEDIA GHANA');
       const date = escapeHTML(formatDate(story.published_at));
       return `<article class="news-card">
-        <div class="news-visual ${['gold','green','purple'][index % 3]}"><span class="visual-mark">GH</span><span class="visual-index">NEWS / 0${index + 1}</span><span class="visual-label">PUBLISHED</span></div>
+        <div class="news-visual ${['gold','green','purple'][index % 3]}"><img src="${import.meta.env.BASE_URL}media/news-editorial-template.svg" alt="MEDIA ACTIVE Ghana newsroom editorial artwork" loading="lazy"><span class="visual-index">NEWS / 0${index + 1}</span><span class="visual-label">PUBLISHED</span></div>
         <div class="news-meta"><b>NEWSROOM</b><span>${date}</span></div>
         <h3>${title}</h3><p>${summary}</p>
         ${source ? `<a class="read-link" href="${escapeHTML(source)}" target="_blank" rel="noopener noreferrer">Read at source <span>↗</span></a>` : `<span class="read-link">${sourceName}</span>`}

@@ -1,5 +1,6 @@
 import './styles.css';
 import './homepage-upgrade.css';
+import './media-showcase.css';
 import { initMediaHub, initPublicNews } from './media-hub.js';
 
 const modules = [
@@ -10,6 +11,16 @@ const modules = [
   ['Studio','Production, creators and media assets','05','studio','./ecosystem.html'],
   ['Advertising','Campaigns, sponsors and business promotions','06','ads','./ecosystem.html']
 ];
+
+const artwork = {
+ news: `${import.meta.env.BASE_URL}media/news-editorial-template.svg`,
+ tv: `${import.meta.env.BASE_URL}media/tv-broadcast-card.svg`,
+ radio: `${import.meta.env.BASE_URL}media/podcast-audio-template.svg`,
+ cinema: `${import.meta.env.BASE_URL}media/cinema-broadcast-card.svg`,
+ studio: `${import.meta.env.BASE_URL}media/studio-production-template.svg`,
+ ads: `${import.meta.env.BASE_URL}media/ad-campaign-template.svg`,
+ sports: `${import.meta.env.BASE_URL}media/sports-highlight-template.svg`
+};
 
 const app = document.querySelector('#app');
 function render(){
@@ -48,12 +59,13 @@ function render(){
     <a class="broadcast-card tv-card" href="#media-hub"><img src="${import.meta.env.BASE_URL}media/tv-broadcast-card.svg" alt="TV broadcast camera graphic"><span class="broadcast-label">TELEVISION</span><b>Ghana TV</b><small>Channels · Programmes · Live video</small><span class="card-arrow">↗</span></a>
     <a class="broadcast-card radio-card" href="#media-hub"><img src="${import.meta.env.BASE_URL}media/radio-broadcast-card.svg" alt="Radio microphone and soundwave graphic"><span class="broadcast-label">RADIO & AUDIO</span><b>Listen in</b><small>Radio · Podcasts · Audio stories</small><span class="card-arrow">↗</span></a>
     <a class="broadcast-card cinema-card" href="#media-hub"><img src="${import.meta.env.BASE_URL}media/cinema-broadcast-card.svg" alt="Cinema screen and film graphic"><span class="broadcast-label">CINEMA</span><b>Ghana Cinema</b><small>Films · Series · Documentaries</small><span class="card-arrow">↗</span></a>
+    <a class="broadcast-card sports-card" href="#media-hub"><img src="${artwork.sports}" alt="Sports broadcast and match day graphic"><span class="broadcast-label">SPORTS</span><b>Sports Live</b><small>Football · Highlights · Analysis</small><span class="card-arrow">↗</span></a>
    </div>
    <p class="demo-note light-note">Live channels appear only after a broadcaster stream is verified, approved and rights-cleared. No placeholder stream is presented as live.</p>
   </section>
 
   <section class="section discover-section" id="discover"><div class="section-heading"><div><div class="eyebrow">THE MEDIA ECOSYSTEM</div><h2>One network.<br><em>Every media experience.</em></h2><p>Tools and services designed for audiences, journalists, creators and media organisations.</p></div></div>
-   <div class="service-grid">${modules.map(m=>`<a class="service-card" href="${m[4]}"><span class="service-number">${m[2]}</span><span class="service-arrow">↗</span><h3>${m[0]}</h3><p>${m[1]}</p></a>`).join('')}</div>
+   <div class="service-grid">${modules.map(m=>`<a class="service-card" href="${m[4]}"><div class="service-art"><img src="${artwork[m[3]]}" alt="" loading="lazy"></div><span class="service-number">${m[2]}</span><span class="service-arrow">↗</span><h3>${m[0]}</h3><p>${m[1]}</p></a>`).join('')}</div>
   </section>
   <section class="ghana-banner" id="about"><div class="ghana-emblem"><img src="${import.meta.env.BASE_URL}media/ghana-flag.svg" alt="Flag of Ghana"></div><div><div class="eyebrow">PROUDLY GHANAIAN · OPEN TO THE WORLD</div><h2>Our stories.<br><em>Our stage.</em></h2><p>Built around Ghanaian audiences, creators and media organisations — with accessible design, trusted publishing and open technology.</p></div><div class="banner-side"><span>GHANA FIRST</span><b>ACCRA · GHANA</b><span>NEWS / CULTURE / IDEAS</span></div></section>
  </main>
