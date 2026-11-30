@@ -98,7 +98,7 @@ async function renderStationDirectory(){
      '<div class="field full"><label>Reviewer notes / evidence reference</label><textarea data-candidate-notes="'+r.id+'">'+esc(r.review_notes||'')+'</textarea></div>'+
     '</div>'+
     '<div class="row" style="margin-top:10px"><button data-candidate-save="'+r.id+'">Save review</button>'+
-     (r.candidate_status==='promoted'?'<span class="note">Added to station approvals</span>':'<button class="btn2" data-candidate-promote="'+r.id+'" '+(r.verification_status!=='verified'||r.rights_status!=='granted'||r.candidate_status==='rejected'?'disabled':'')+'>Add to station approvals</button>')+
+     (r.candidate_status==='promoted'?'<span class="note">Added to station approvals</span>':'<button class="btn2" data-candidate-promote="'+r.id+'" '+(r.verification_status!=='verified'||r.rights_status!=='granted'||r.candidate_status!=='ready_to_promote'?'disabled':'')+'>Add to station approvals</button>')+
     '</div></article>';
   }).join(''):'<p class="note">No broadcaster candidates yet. Add a station using an official website or listening page.</p>';
   document.querySelectorAll('[data-candidate-save]').forEach(button=>button.addEventListener('click',async()=>{
@@ -122,7 +122,7 @@ async function renderStationDirectory(){
   document.querySelectorAll('[data-candidate-promote]').forEach(button=>button.addEventListener('click',async()=>{
    const id=button.dataset.candidatePromote;
    const candidate=rows.find(x=>x.id===id);
-   if(!candidate||candidate.verification_status!=='verified'||candidate.rights_status!=='granted'){status('Promotion blocked: verify the broadcaster and record granted rights first.',true);return}
+   if(!candidate||candidate.verification_status!=='verified'||candidate.rights_status!=='granted'||candidate.candidate_status!=='ready_to_promote'){status('Promotion blocked: verify the broadcaster and record granted rights first.',true);return}
    button.disabled=true;button.textContent='Adding…';
    const table=candidate.media_type==='tv'?'tv_channels':'radio_stations';
    const lookup=await supabase.from(table).select('id').ilike('name',candidate.station_name).limit(1);
