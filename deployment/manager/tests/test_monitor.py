@@ -44,13 +44,13 @@ class MonitoringTests(unittest.TestCase):
         self.assertEqual(summary["services"][0]["checks"], 2)
 
     def test_unconfigured_endpoint_does_not_make_network_request(self):
-        with patch("monitor.urllib.request.urlopen") as request:
+        with patch.object(monitor.urllib.request, "urlopen") as request:
             event = monitor.check_endpoint({"id": "wix", "health_url": None}, 1)
             request.assert_not_called()
         self.assertEqual(event["outcome"], "not_configured")
 
     def test_failure_event_does_not_store_private_error_text(self):
-        with patch("monitor.urllib.request.urlopen", side_effect=URLError("private-hostname.example")):
+        with patch.object(monitor.urllib.request, "urlopen", side_effect=URLError("private-hostname.example")):
             event = monitor.check_endpoint({"id": "radio", "health_url": "https://example.test/health"}, 1)
         self.assertEqual(event["outcome"], "failed")
         self.assertNotIn("private-hostname", json.dumps(event))
