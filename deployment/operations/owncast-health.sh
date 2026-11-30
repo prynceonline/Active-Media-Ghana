@@ -3,7 +3,7 @@
 set -u
 
 COMPOSE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../owncast" && pwd)"
-cd "$COMPOSE_DIR"
+cd "$COMPOSE_DIR" || exit 2
 
 if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
   echo "[FAIL] Docker daemon is unavailable."
