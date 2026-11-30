@@ -87,3 +87,8 @@ The view runs with `security_invoker = true`, grants SELECT only to `authenticat
 Initial measured state at deployment: 10 collected leads are tagged `Global` and topic `Other`; no lead is explicitly tagged to a Ghana region. The 16 regional rows therefore correctly show zero. This is a metadata and source-network coverage gap, not evidence that no Ghana regional news exists.
 
 The Wix Staff Desk file snapshot is versioned at `wix/desk.html`. This is a snapshot of that page only, not a complete backup of every deployed Wix site file.
+
+
+### Source-candidate Data API grants
+
+A follow-up hardening migration explicitly revokes all table privileges from PUBLIC, anon and authenticated, then grants only SELECT, INSERT, UPDATE and DELETE to authenticated staff. The four RLS policies continue to enforce the admin/editor/producer distinctions; anonymous access is not granted. See `supabase/migrations/20261130155600_lock_down_source_candidate_api_grants.sql`.
