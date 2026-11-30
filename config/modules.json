@@ -1,16 +1,96 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "project": "ACTIVE MEDIA GHANA",
   "modules": [
-    {"id":"newsroom","name":"Newsroom","category":"publishing","status":"foundation_in_progress","description":"Editorial intake, fact-checking, approval, publishing and corrections.","next_step":"Design newsroom content workflow and editorial permissions."},
-    {"id":"television","name":"Television","category":"broadcast","status":"foundation_in_progress","description":"Live channel scheduling, streaming distribution and programme information.","next_step":"Deploy and verify Owncast on a suitable host."},
-    {"id":"radio","name":"Radio","category":"broadcast","status":"runbook_ready","description":"Internet radio, station scheduling, playlists and AutoDJ.","next_step":"Provision a dedicated or isolated AzuraCast host."},
-    {"id":"studio","name":"Studio & Production","category":"production","status":"planned","description":"Production planning, media ingest, editing hand-off and asset management.","next_step":"Define production workflow and media storage requirements."},
-    {"id":"cinema","name":"Cinema & On-Demand","category":"video","status":"planned","description":"On-demand programmes, films, series, catalogue and playback.","next_step":"Design PeerTube integration and media storage architecture."},
-    {"id":"social","name":"Social Publishing","category":"distribution","status":"planned","description":"Prepare, approve and distribute content to connected social channels.","next_step":"Define platform integrations and per-channel publishing permissions."},
-    {"id":"advertising","name":"Advertising","category":"revenue","status":"planned","description":"Campaigns, placements, sponsorship inventory and delivery reporting.","next_step":"Define advertising inventory, approval and reporting rules."},
-    {"id":"analytics","name":"Analytics","category":"intelligence","status":"foundation_in_progress","description":"Service observations, incident history and future audience reporting.","next_step":"Connect verified audience metrics after media services are live."},
-    {"id":"administration","name":"Administration","category":"control","status":"foundation_in_progress","description":"Service registry, monitoring, incidents, access governance and audit trail.","next_step":"Add authenticated operator access after selecting a deployment host."},
-    {"id":"public_front_door","name":"Public Front Door","category":"web","status":"preserve_existing","description":"Existing Wix public site remains the public entry point.","next_step":"Connect only verified public service URLs; do not replace Wix."}
+    {
+      "id": "newsroom",
+      "name": "Newsroom & News Intelligence",
+      "category": "publishing",
+      "status": "implemented_access_setup_pending",
+      "description": "Supabase RSS/Atom intake, deduplication, source review, editorial metadata and Ghana 16-region coverage dashboard. Collected leads are not auto-published.",
+      "next_step": "Provision first authorised admin profile, verify Ghanaian sources and complete editorial workflow testing.",
+      "evidence": "docs/GLOBAL-NEWS-INTELLIGENCE.md"
+    },
+    {
+      "id": "television",
+      "name": "Television & Live Video",
+      "category": "broadcast",
+      "status": "player_implemented_catalogue_pending",
+      "description": "Unified browser player supports HLS and approved TV/live records. Owncast deployment configuration is committed; no production stream endpoint is verified.",
+      "next_step": "Provision a suitable host, deploy Owncast and test an authorised stream.",
+      "evidence": "src/media-hub.js"
+    },
+    {
+      "id": "radio",
+      "name": "Radio & Audio",
+      "category": "broadcast",
+      "status": "discovery_and_runbook_ready",
+      "description": "AzuraCast deployment runbook and private broadcaster discovery/review queue. Candidate stations are not public streams.",
+      "next_step": "Cross-check candidates against the latest NCA register, confirm permissions and provision radio hosting.",
+      "evidence": "docs/broadcaster-discovery.md"
+    },
+    {
+      "id": "studio",
+      "name": "Studio & Production",
+      "category": "production",
+      "status": "staff_desk_draft_workflow",
+      "description": "Staff Desk includes a studio project draft area; production asset storage and full workflow remain to be implemented.",
+      "next_step": "Define production stages, asset storage and review permissions.",
+      "evidence": "wix/desk.html"
+    },
+    {
+      "id": "cinema",
+      "name": "Cinema & On-Demand",
+      "category": "video",
+      "status": "player_and_deployment_package",
+      "description": "Unified player supports approved cinema catalogue records; PeerTube deployment package exists but service is not deployed.",
+      "next_step": "Provision separate video hosting, test PeerTube API integration and onboard rights-cleared titles.",
+      "evidence": "src/media-hub.js"
+    },
+    {
+      "id": "social",
+      "name": "Social Publishing",
+      "category": "distribution",
+      "status": "draft_workflow_only",
+      "description": "Staff Desk contains social draft creation; external platform publishing integrations are not connected.",
+      "next_step": "Design platform integrations, account permissions and approval controls.",
+      "evidence": "wix/desk.html"
+    },
+    {
+      "id": "advertising",
+      "name": "Advertising",
+      "category": "revenue",
+      "status": "draft_workflow_only",
+      "description": "Staff Desk contains administrator-only campaign draft entry; campaign delivery and billing are not implemented.",
+      "next_step": "Define inventory, sponsorship approvals, reporting and payment requirements.",
+      "evidence": "wix/desk.html"
+    },
+    {
+      "id": "analytics",
+      "name": "Analytics & Coverage",
+      "category": "intelligence",
+      "status": "coverage_dashboard_implemented",
+      "description": "Staff-only Ghana regional/topic coverage dashboard and source metrics; operations monitoring and incident tooling are in the repository.",
+      "next_step": "Provision staff access and connect verified audience analytics after launch.",
+      "evidence": "docs/GLOBAL-NEWS-INTELLIGENCE.md"
+    },
+    {
+      "id": "administration",
+      "name": "Administration & Staff Desk",
+      "category": "control",
+      "status": "staff_desk_implemented_access_setup_pending",
+      "description": "Wix Staff Desk source snapshot includes sign-in, role-aware work areas, station discovery, station approvals and News Intelligence. First admin profile is not yet provisioned.",
+      "next_step": "Owner provisions first admin profile, tests RLS permissions and completes security review.",
+      "evidence": "docs/station-review-operations.md"
+    },
+    {
+      "id": "public_front_door",
+      "name": "Public Website & Media Hub",
+      "category": "web",
+      "status": "application_source_committed_preserve_wix",
+      "description": "Vite public app shell and unified media hub are versioned; existing Wix public front door must remain preserved.",
+      "next_step": "Verify current public deployment URL and ensure the Wix front door links to verified services only.",
+      "evidence": "README.md"
+    }
   ]
 }
