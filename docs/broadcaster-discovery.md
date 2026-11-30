@@ -2,44 +2,51 @@
 
 ## What this module does
 
-The staff desk's **Station discovery** area maintains a private directory of official broadcaster destinations and source evidence. It is separate from the public TV/radio catalogue.
+The staff desk's **Station discovery** area maintains a private directory of broadcaster candidates and source evidence. It is separate from the public TV/radio catalogue.
 
 The directory records:
-- media type, station name, group, frequency and region;
-- official website and official listening / viewing page;
+- media type, station name, broadcaster group, frequency and region;
+- official website and official listening / viewing page when confirmed;
 - the NCA regulatory reference;
 - a direct HTTPS stream URL only when a reviewer has obtained and checked one;
 - verification status, permission status, reviewer notes and promotion history.
 
-## Initial official-source candidates
+## Current candidate coverage
 
-The first eight candidate records are from The Multimedia Group's official live directory:
-- Radio: Joy FM, Adom FM, Hitz FM, Asempa FM, Luv FM and Nhyira FM.
-- Television: Joy News and Adom TV.
+The private directory currently contains **22 candidates**:
 
-The official live directory is https://www.myjoyonline.com/live/. Individual radio listening pages are linked in the candidate records. The official corporate site is https://www.multimediaghana.com/.
+- **Greater Accra / Accra:** Joy FM, Adom FM, Hitz FM and Asempa FM.
+- **Ashanti Region:** Garden City Radio, Spirit FM, OTEC FM, ASHH FM, New Mercury FM, Sunsum FM, Shaft FM, Angel FM, Kessben FM, AP Radio, Oyerepa FM, Pure FM, Hello FM and Akoma FM.
+- **Kumasi:** Luv FM and Nhyira FM.
+- **Television:** Joy News and Adom TV.
+
+The first eight candidates came from The Multimedia Group's official live directory: https://www.myjoyonline.com/live/. Individual radio listening pages are linked in those candidate records. The group's corporate brands page is https://www.multimediaghana.com/our_brands.php.
+
+The 14 Ashanti candidates were seeded from the NCA's **Q4 2025 List of Authorised FM Broadcasting Stations in Good Standing**: https://nca.org.gh/wp-content/uploads/2026/04/Q4-2025-FM-DATA.pdf. The register identifies their assigned frequencies, locations and on-air status as at the report date. This is a regulatory discovery source, not proof of a current web stream or permission to rebroadcast.
 
 Regulatory cross-checks:
-- NCA authorised TV broadcasting stations: https://nca.org.gh/television/ (the page currently identifies its latest displayed list as Q2 2026).
-- NCA FM broadcasting station register: https://nca.org.gh/wp-content/uploads/2026/04/Q4-2025-FM-DATA.pdf.
+- NCA authorised TV broadcasting stations: https://nca.org.gh/television/.
+- NCA FM broadcasting station register (Q4 2025): https://nca.org.gh/wp-content/uploads/2026/04/Q4-2025-FM-DATA.pdf.
 
-These are discovery candidates, not a claim that MEDIA GHANA has a licence or permission to rebroadcast their content. A broadcaster's official player page is not a direct HLS/MP3 URL.
-
-## Review and promotion process
+## Verification and promotion process
 
 1. Editor opens **Station discovery** in the staff desk.
-2. Check the official website/listening page and the NCA reference. Record the evidence in reviewer notes.
+2. Check the broadcaster's own website/listening page and the NCA reference. Record the evidence and date in reviewer notes.
 3. Obtain direct stream details from the broadcaster or its authorised streaming provider. Never extract or guess hidden stream URLs.
-4. Confirm in writing whether the station authorises embedding, redistribution or rebroadcast in MEDIA GHANA. These are different permissions.
+4. Confirm in writing whether the broadcaster authorises embedding, redistribution or rebroadcast in MEDIA GHANA. These are different permissions.
 5. Set source verification to `verified`, rights status to `granted`, and directory status to `ready_to_promote` only when the evidence supports each choice.
 6. **Add to station approvals** creates a record in `tv_channels` or `radio_stations` with `status='pending'` and `rights_confirmed=false`. It does not publish the station.
 7. An editor must separately test the direct HTTPS stream in the station approval queue. Public visibility still requires the existing database policy: `status='published'` and `rights_confirmed=true`.
 
-## Security
+## Security and current state
 
 The candidate table has RLS enabled. Admins and editors may add and update records; only admins may delete. Staff read access is limited to admin/editor/producer roles. Public users have no access to the candidate directory. Existing TV and radio public-read and staff-management policies are unchanged.
 
-The migration is in `supabase/migrations/202611300001_media_station_candidates.sql`. It was applied to the connected MEDIA GHANA Supabase project and eight candidate records were inserted with pending verification and unknown rights. Re-running the seed is safe because it uses `ON CONFLICT DO NOTHING`.
+Migrations:
+- `supabase/migrations/202611300001_media_station_candidates.sql` creates the private directory and seeds the first eight candidates.
+- `supabase/migrations/202611300002_seed_ashanti_region_broadcaster_candidates.sql` adds the 14 Ashanti Region candidates. Both seed operations use `ON CONFLICT DO NOTHING`.
+
+A live database check confirmed 22 candidate records. All 22 remain pending verification, all have rights status `unknown`, and none has a direct stream URL. No candidate has been promoted to the public catalogue by this discovery expansion.
 
 ## Important operational limitation
 
