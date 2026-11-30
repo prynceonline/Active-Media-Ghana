@@ -56,3 +56,8 @@ The connected Supabase project now includes a secure RSS/Atom intake service:
 The initial smoke test collected 10 entries from the official Supabase GitHub Releases Atom feed. A repeat run saw the same 10 entries and inserted 0 new records, verifying duplicate protection. Publisher feeds should only be enabled after checking attribution, licensing and reuse terms.
 
 The Wix-hosted staff desk now includes the shared News Intelligence workspace. Existing TV, radio, cinema, studio, social, advertising and newsroom modules remain separate and preserved.
+
+
+### Source discovery and verification governance
+
+The News Intelligence workspace now includes a private source-candidate registry and a JWT-protected `media-news-source-check` Edge Function. Candidates must pass a live HTTPS feed/XML check, undergo separate reuse-rights review and receive editorial approval before an editor can promote them into the active 15-minute collection network. Technical feed verification is not a guarantee of publisher identity, accuracy or legal reuse rights. The candidate migration and verifier source are versioned in this repository.
