@@ -17,7 +17,7 @@ const areas=[
  {id:'studio',name:'Studio projects',table:'studio_projects',roles:['admin','producer'],fields:[['title','Project title','text',true],['project_type','Project type','text'],['description','Description','textarea']],defaults:{status:'planning'}},
  {id:'social',name:'Social drafts',table:'social_posts',roles:['admin','editor'],fields:[['platform','Platform','text',true],['caption','Caption','textarea']],defaults:{status:'draft'}},
  {id:'ads',name:'Advertising',table:'ad_campaigns',roles:['admin'],fields:[['name','Campaign name','text',true],['budget','Budget (GHS)','number'],['starts_at','Start date','datetime-local'],['ends_at','End date','datetime-local']],defaults:{status:'draft',currency:'GHS'}},
- {id:'station-directory',name:'Station discovery',table:'media_station_candidates',roles:['admin','editor','producer'],fields:[],defaults:{}},
+ {id:'station-directory',name:'Station discovery',table:'media_station_candidates',roles:['admin','editor'],fields:[],defaults:{}},
  {id:'station-review',name:'Station approvals',table:'tv_channels',roles:['admin','editor'],fields:[],defaults:{}},
  {id:'newsintel',name:'News Intelligence',table:'media_news_items',roles:['admin','editor','producer'],fields:[],defaults:{}}
 ];
