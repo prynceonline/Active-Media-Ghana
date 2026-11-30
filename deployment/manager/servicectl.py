@@ -57,7 +57,7 @@ def validate_registry(data: dict[str, Any]) -> list[str]:
         else:
             seen.add(service_id)
             ids.add(service_id)
-        if service["status"] not in ALLOWED_STATUSES:
+        if not isinstance(service["status"], str) or service["status"] not in ALLOWED_STATUSES:
             errors.append(f"{prefix}.status is not an allowed status.")
         if not isinstance(service["depends_on"], list) or not all(
             isinstance(item, str) for item in service["depends_on"]
