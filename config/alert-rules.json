@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "project": "ACTIVE MEDIA GHANA",
+  "detection_enabled": true,
+  "notifications": {
+    "enabled": false,
+    "channels": [],
+    "note": "Notification delivery is deliberately disabled until an operator configures and approves a secure channel."
+  },
+  "defaults": {
+    "failure_threshold": 2,
+    "recovery_threshold": 1,
+    "severity": "warning"
+  },
+  "overrides": {
+    "owncast": { "severity": "critical" },
+    "azuracast": { "severity": "critical" }
+  }
+}
