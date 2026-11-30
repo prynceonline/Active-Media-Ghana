@@ -17,6 +17,7 @@ const areas=[
  {id:'studio',name:'Studio projects',table:'studio_projects',roles:['admin','producer'],fields:[['title','Project title','text',true],['project_type','Project type','text'],['description','Description','textarea']],defaults:{status:'planning'}},
  {id:'social',name:'Social drafts',table:'social_posts',roles:['admin','editor'],fields:[['platform','Platform','text',true],['caption','Caption','textarea']],defaults:{status:'draft'}},
  {id:'ads',name:'Advertising',table:'ad_campaigns',roles:['admin'],fields:[['name','Campaign name','text',true],['budget','Budget (GHS)','number'],['starts_at','Start date','datetime-local'],['ends_at','End date','datetime-local']],defaults:{status:'draft',currency:'GHS'}},
+ {id:'station-directory',name:'Station discovery',table:'media_station_candidates',roles:['admin','editor','producer'],fields:[],defaults:{}},
  {id:'station-review',name:'Station approvals',table:'tv_channels',roles:['admin','editor'],fields:[],defaults:{}},
  {id:'newsintel',name:'News Intelligence',table:'media_news_items',roles:['admin','editor','producer'],fields:[],defaults:{}}
 ];
@@ -26,6 +27,7 @@ function renderMetrics(){const items=[['Role',profile.role],['News','news_articl
 function renderTabs(){ $('tabs').innerHTML=areas.filter(allowed).map((a,i)=>'<button class="tab '+(i===0?'active':'')+'" data-id="'+a.id+'">'+a.name+'</button>').join('');$('tabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderArea(b.dataset.id)}));if(areas.some(allowed))renderArea(areas.find(allowed).id);else $('workspace').innerHTML='<p>Your account has no publishing permissions. Ask the MEDIA administrator to assign a suitable staff role.'}
 function renderArea(id){
  const a=areas.find(x=>x.id===id);if(!a||!allowed(a))return;
+ if(id==='station-directory'){renderStationDirectory();return;}
  if(id==='station-review'){renderStationReview();return;}
  if(id==='newsintel'){renderNewsIntelligence();return;}
  const fields=a.fields.map(f=>{
@@ -45,6 +47,115 @@ function renderArea(id){
   if(error)message('deskStatus','Save failed: '+error.message,true);
   else{message('deskStatus',a.name+' draft saved. It is not public until approved and published.');e.currentTarget.reset()}
  });
+}
+
+async function renderStationDirectory(){
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const safeLink=v=>/^https:\/\/[^\s"'<>]+$/i.test(String(v||''))?String(v):'';
+ $('workspace').innerHTML=
+  '<h2>Broadcaster discovery directory</h2>'+
+  '<p class="note">Collect official station pages and regulatory references first. A listening page is not a direct stream URL, and a public stream is not proof of rebroadcast permission. Entries stay private and pending until reviewed.</p>'+
+  '<form id="candidateForm" class="formgrid">'+
+   '<div class="field"><label>Media type</label><select name="media_type" required><option value="radio">Radio</option><option value="tv">Television</option></select></div>'+
+   '<div class="field"><label>Station name</label><input name="station_name" required maxlength="120"></div>'+
+   '<div class="field"><label>Broadcaster group</label><input name="broadcaster_group" maxlength="120"></div>'+
+   '<div class="field"><label>Frequency (radio)</label><input name="frequency" maxlength="30" placeholder="e.g. 99.7 FM"></div>'+
+   '<div class="field"><label>Region / city</label><input name="region" value="Ghana" maxlength="80"></div>'+
+   '<div class="field"><label>Official website</label><input name="official_site_url" type="url" placeholder="https://"></div>'+
+   '<div class="field"><label>Official listen / watch page</label><input name="official_listen_url" type="url" placeholder="https://"></div>'+
+   '<div class="field"><label>Regulatory reference</label><input name="regulatory_reference_url" type="url" placeholder="https://"></div>'+
+   '<div class="field full"><button type="submit">Add station candidate</button></div>'+
+  '</form>'+
+  '<div id="candidateStatus" class="status" style="margin:12px 0">Loading verified-source directory…</div>'+
+  '<div id="candidateList"></div>';
+ const status=(s,bad=false)=>{const n=$('candidateStatus');if(n){n.textContent=s;n.classList.toggle('bad',bad)}};
+ const configs=[
+  {value:'discovered',label:'Discovered'},
+  {value:'reviewing',label:'Under review'},
+  {value:'ready_to_promote',label:'Ready to add to station approvals'},
+  {value:'rejected',label:'Rejected'}
+ ];
+ async function load(){
+  const {data,error}=await supabase.from('media_station_candidates').select('*').order('created_at',{ascending:false}).limit(200);
+  if(error){status('Could not load station candidates: '+error.message,true);return}
+  const rows=data||[];
+  status(rows.length+' broadcaster candidates · '+rows.filter(x=>x.verification_status==='verified').length+' verified · '+rows.filter(x=>x.rights_status==='granted').length+' with rights marked granted.');
+  $('candidateList').innerHTML=rows.length?rows.map(r=>{
+   const links=[
+    safeLink(r.official_site_url)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(r.official_site_url)+'">Official website ↗</a>':'',
+    safeLink(r.official_listen_url)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(r.official_listen_url)+'">Official listen / watch page ↗</a>':'',
+    safeLink(r.regulatory_reference_url)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(r.regulatory_reference_url)+'">Regulatory reference ↗</a>':''
+   ].filter(Boolean).join(' · ');
+   return '<article class="panel" style="margin:10px 0;background:#0d1523">'+
+    '<div class="row" style="justify-content:space-between"><h3>'+esc(r.station_name)+'</h3><span class="note">'+esc(r.media_type.toUpperCase())+' · '+esc(r.region)+'</span></div>'+
+    '<p class="note">'+esc(r.broadcaster_group||'Independent')+(r.frequency?' · '+esc(r.frequency):'')+'</p>'+
+    '<div class="note">'+(links||'No source links supplied')+'</div>'+
+    '<div class="formgrid" style="margin-top:12px">'+
+     '<div class="field"><label>Direct HTTPS stream URL (optional until tested)</label><input type="url" data-candidate-stream="'+r.id+'" value="'+esc(r.stream_url||'')+'" placeholder="https://"></div>'+
+     '<div class="field"><label>Source verification</label><select data-candidate-verification="'+r.id+'">'+['pending','verified','needs_follow_up','rejected'].map(v=>'<option value="'+v+'" '+(r.verification_status===v?'selected':'')+'>'+v.replaceAll('_',' ')+'</option>').join('')+'</select></div>'+
+     '<div class="field"><label>Rights / rebroadcast permission</label><select data-candidate-rights="'+r.id+'">'+['unknown','requested','granted','denied','restricted'].map(v=>'<option value="'+v+'" '+(r.rights_status===v?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'+
+     '<div class="field"><label>Directory status</label><select data-candidate-status="'+r.id+'">'+configs.map(v=>'<option value="'+v.value+'" '+(r.candidate_status===v.value?'selected':'')+'>'+v.label+'</option>').join('')+'</select></div>'+
+     '<div class="field full"><label>Reviewer notes / evidence reference</label><textarea data-candidate-notes="'+r.id+'">'+esc(r.review_notes||'')+'</textarea></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:10px"><button data-candidate-save="'+r.id+'">Save review</button>'+
+     (r.candidate_status==='promoted'?'<span class="note">Added to station approvals</span>':'<button class="btn2" data-candidate-promote="'+r.id+'" '+(r.verification_status!=='verified'||r.rights_status!=='granted'||r.candidate_status==='rejected'?'disabled':'')+'>Add to station approvals</button>')+
+    '</div></article>';
+  }).join(''):'<p class="note">No broadcaster candidates yet. Add a station using an official website or listening page.</p>';
+  document.querySelectorAll('[data-candidate-save]').forEach(button=>button.addEventListener('click',async()=>{
+   const id=button.dataset.candidateSave;
+   const stream=document.querySelector('[data-candidate-stream="'+id+'"]').value.trim();
+   if(stream&&!safeLink(stream)){status('Stream URL must be HTTPS.',true);return}
+   const patch={
+    stream_url:stream||null,
+    verification_status:document.querySelector('[data-candidate-verification="'+id+'"]').value,
+    rights_status:document.querySelector('[data-candidate-rights="'+id+'"]').value,
+    candidate_status:document.querySelector('[data-candidate-status="'+id+'"]').value,
+    review_notes:document.querySelector('[data-candidate-notes="'+id+'"]').value.trim()||null,
+    updated_at:new Date().toISOString()
+   };
+   button.disabled=true;
+   const {error}=await supabase.from('media_station_candidates').update(patch).eq('id',id);
+   if(error)status('Could not save review: '+error.message,true);
+   else{status('Review saved. The station is still private and not published.');await load()}
+   button.disabled=false;
+  }));
+  document.querySelectorAll('[data-candidate-promote]').forEach(button=>button.addEventListener('click',async()=>{
+   const id=button.dataset.candidatePromote;
+   const candidate=rows.find(x=>x.id===id);
+   if(!candidate||candidate.verification_status!=='verified'||candidate.rights_status!=='granted'){status('Promotion blocked: verify the broadcaster and record granted rights first.',true);return}
+   button.disabled=true;button.textContent='Adding…';
+   const table=candidate.media_type==='tv'?'tv_channels':'radio_stations';
+   const lookup=await supabase.from(table).select('id').ilike('name',candidate.station_name).limit(1);
+   if(lookup.error){status('Could not check existing station records: '+lookup.error.message,true);button.disabled=false;button.textContent='Add to station approvals';return}
+   let recordId=lookup.data?.[0]?.id;
+   if(!recordId){
+    const record=candidate.media_type==='tv'
+     ?{name:candidate.station_name,category:'general',stream_url:candidate.stream_url||null,status:'pending',rights_confirmed:false}
+     :{name:candidate.station_name,genre:'general',country:'Ghana',stream_url:candidate.stream_url||null,status:'pending',rights_confirmed:false};
+    const inserted=await supabase.from(table).insert(record).select('id').single();
+    if(inserted.error){status('Could not add station to review queue: '+inserted.error.message,true);button.disabled=false;button.textContent='Add to station approvals';return}
+    recordId=inserted.data.id;
+   }
+   const patch=candidate.media_type==='tv'
+    ?{candidate_status:'promoted',promoted_tv_channel_id:recordId,updated_at:new Date().toISOString()}
+    :{candidate_status:'promoted',promoted_radio_station_id:recordId,updated_at:new Date().toISOString()};
+   const updated=await supabase.from('media_station_candidates').update(patch).eq('id',id);
+   if(updated.error)status('Station was added, but candidate linking failed: '+updated.error.message,true);
+   else status('Added to station approvals as PENDING. It is not public and rights_confirmed remains false.');
+   await load();
+  }));
+ }
+ $('candidateForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const data=Object.fromEntries(new FormData(e.currentTarget).entries());
+  for(const key of Object.keys(data))if(!data[key])delete data[key];
+  if(!data.region)data.region='Ghana';
+  data.discovery_source='staff_submission';
+  const {error}=await supabase.from('media_station_candidates').insert(data);
+  if(error){status('Candidate could not be added: '+error.message,true);return}
+  e.currentTarget.reset();status('Station candidate added for review. It is not publicly listed.');await load();
+ });
+ await load();
 }
 
 async function renderStationReview(){
