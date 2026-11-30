@@ -113,7 +113,9 @@ $('rssSourceList').innerHTML=(candidateMarkup?'<h4>Source discovery and verifica
    '<p class="note">'+esc(x.summary||'No feed summary supplied.')+'</p>'+
    '<div class="row"><a href="'+esc(x.canonical_url||'#')+'" target="_blank" rel="noopener">Open original source ↗</a>'+
    (canEdit?'<select data-intel-status="'+x.id+'" style="max-width:190px"><option '+(x.review_status==='New lead'?'selected':'')+'>New lead</option><option '+(x.review_status==='Needs verification'?'selected':'')+'>Needs verification</option><option '+(x.review_status==='Ready for editor'?'selected':'')+'>Ready for editor</option><option '+(x.review_status==='Rejected / duplicate'?'selected':'')+'>Rejected / duplicate</option><option '+(x.review_status==='Archived'?'selected':'')+'>Archived</option></select>':'')+
-   '</div></article>').join(''):'<p class="note">No matching story leads yet.</p>';
+   '</div>'+
+   (canEdit?'<div class="row" style="margin-top:8px"><label class="note">Classify region <select data-intel-region="'+x.id+'" style="max-width:190px"><option value="">Choose region…</option>'+['Ahafo','Ashanti','Bono','Bono East','Central','Eastern','Greater Accra','North East','Northern','Oti','Savannah','Upper East','Upper West','Volta','Western','Western North','West Africa','Africa','Global','Unclassified'].map(v=>'<option value="'+v+'" '+(x.region===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label class="note">Topic <select data-intel-topic="'+x.id+'" style="max-width:190px"><option value="">Choose topic…</option>'+['Politics','Governance','Business','Economy','Education','Health','Crime & Courts','Sports','Entertainment','Technology','Environment','Agriculture','Transport','Culture','Humanitarian','Other'].map(v=>'<option value="'+v+'" '+(x.topic===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div>':'')+
+   '</article>').join(''):'<p class="note">No matching story leads yet.</p>';
 
   $('rssRunList').innerHTML=runs.length?runs.map(r=>
    '<div style="border-bottom:1px solid #29364b;padding:8px 0"><strong>'+esc(r.status.toUpperCase())+'</strong> · '+stamp(r.started_at)+
@@ -133,9 +135,16 @@ $('rssSourceList').innerHTML=(candidateMarkup?'<h4>Source discovery and verifica
  });
  $('rssSourceList').addEventListener('change',async e=>{const id=e.target.dataset.candidatePermission;if(!id)return;const {error}=await supabase.from('media_news_source_candidates').update({permission_status:e.target.value,updated_at:new Date().toISOString()}).eq('id',id);if(error)status('Reuse clearance update failed: '+error.message,true);else await load();});
  $('rssStoryList').addEventListener('change',async e=>{
-  const id=e.target.dataset.intelStatus;if(!id)return;
-  const {error}=await supabase.from('media_news_items').update({review_status:e.target.value,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq('id',id);
-  if(error)status('Could not update review status: '+error.message,true);else await load();
+  const regionId=e.target.dataset.intelRegion;
+  const topicId=e.target.dataset.intelTopic;
+  const statusId=e.target.dataset.intelStatus;
+  const id=regionId||topicId||statusId;
+  if(!id)return;
+  if((regionId||topicId)&&!e.target.value){status('Choose a classification value first.',true);return;}
+  const patch=regionId?{region:e.target.value}:topicId?{topic:e.target.value}:{review_status:e.target.value,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()};
+  const {error}=await supabase.from('media_news_items').update(patch).eq('id',id);
+  if(error)status('Could not update story metadata: '+error.message,true);
+  else{status(regionId?'Story region saved.':topicId?'Story topic saved.':'Editorial review status saved.');await load();}
  });
  if(canEdit){
   $('rssSourceForm').addEventListener('submit',async e=>{
