@@ -1,0 +1,163 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080c14"><title>MEDIA Ghana | Staff Desk</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"><style>
+:root{--bg:#080c14;--panel:#111a29;--line:#29364b;--text:#f5f7fb;--muted:#9eabc0;--gold:#e9b957;--green:#50d49a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}.shell{max-width:1120px;margin:auto;padding:26px 22px 70px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px}.brand{font:800 24px Manrope}.brand b{color:var(--gold)}a{color:var(--gold);text-decoration:none}.sub{color:var(--muted);font-size:12px}.panel{border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:22px;margin-top:20px}.panel h1,.panel h2{font-family:Manrope;margin:0 0 8px}.panel p{color:var(--muted);font-size:13px;line-height:1.65}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:11px;color:#c9d3e1;font-weight:700}input,textarea,select{background:#0b1220;border:1px solid #34435b;color:#fff;padding:12px;border-radius:8px;font:13px 'DM Sans';width:100%}textarea{min-height:110px;resize:vertical}button,.btn{background:var(--gold);border:0;color:#1a160d;font-weight:800;border-radius:8px;padding:12px 16px;font-size:12px;cursor:pointer}.btn2{background:#1b293d;border:1px solid #40516c;color:#fff}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}.tab{background:#1a273b;color:#c8d2e1;border:1px solid var(--line)}.tab.active{background:var(--gold);color:#1a160d}.status{padding:11px 13px;border:1px solid #375543;background:#10251d;color:#a7e5c1;border-radius:9px;font-size:12px;margin-top:12px}.status.bad{border-color:#715a31;background:#261f12;color:#f0d99e}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{border:1px solid var(--line);background:#0d1523;border-radius:10px;padding:14px}.metric strong{display:block;font:800 24px Manrope;color:var(--gold)}.metric span{font-size:10px;color:var(--muted)}.hidden{display:none!important}.note{font-size:11px;color:var(--muted)}@media(max-width:650px){.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.cards{grid-template-columns:repeat(2,1fr)}.panel{padding:16px}}
+</style></head><body><div class="shell"><div class="top"><div><div class="brand">MEDIA<b>.</b> GHANA</div><div class="sub">SECURE STAFF MEDIA DESK</div></div><a href="./">← Public website</a></div>
+<section class="panel" id="loginPanel"><h1>Staff sign in</h1><p>Sign in with an authorised MEDIA Ghana staff account. Public visitors cannot publish or manage media. Staff permissions are enforced by Supabase Row Level Security.</p><div class="formgrid"><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Staff email"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div></div><div class="row" style="margin-top:13px"><button id="signIn">Sign in securely</button></div><div id="loginStatus" class="status hidden"></div><p class="note">No staff credentials are created by this page. An administrator must provision the account and assign the correct role.</p></section>
+<section class="panel hidden" id="deskPanel"><div class="row" style="justify-content:space-between"><div><h1>Media operations</h1><div class="sub" id="who"></div></div><button class="btn2" id="signOut">Sign out</button></div><div class="cards" id="metrics" style="margin-top:18px"></div><div class="tabs" id="tabs"></div><div id="workspace"></div><div id="deskStatus" class="status">Connected. Select a work area.</div></section>
+</div>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+const supabase=createClient('https://mftbsztcfxydadcyedup.supabase.co','sb_publishable_Y-rEfN-1YmFYw1bjWz_3Ng_nHjHc5wV');
+const $=id=>document.getElementById(id);let profile=null,session=null;
+const areas=[
+ {id:'news',name:'Newsroom',table:'news_articles',roles:['admin','editor'],fields:[['headline','Headline','text',true],['slug','URL slug','text',true],['summary','Summary','textarea'],['body','Full story','textarea'],['source_name','Source / attribution','text'],['source_url','Source URL','url']],defaults:{status:'draft'}},
+ {id:'tv',name:'TV channels',table:'tv_channels',roles:['admin','editor'],fields:[['name','Channel name','text',true],['category','Category','text'],['stream_url','Official destination / stream URL','url']],defaults:{status:'pending',rights_confirmed:false}},
+ {id:'radio',name:'Radio',table:'radio_stations',roles:['admin','editor'],fields:[['name','Station name','text',true],['genre','Genre','text'],['stream_url','Official stream URL','url']],defaults:{status:'pending',rights_confirmed:false,country:'Ghana'}},
+ {id:'live',name:'Live events',table:'live_streams',roles:['admin','producer'],fields:[['title','Event title','text',true],['description','Description','textarea'],['playback_url','Playback URL','url'],['provider','Stream provider','text'],['starts_at','Start time','datetime-local']],defaults:{status:'scheduled'}},
+ {id:'cinema',name:'Cinema',table:'cinema_titles',roles:['admin','editor','producer'],fields:[['title','Film / programme title','text',true],['synopsis','Synopsis','textarea'],['content_url','Authorised content URL','url'],['content_rating','Content rating','text']],defaults:{status:'draft',rights_confirmed:false}},
+ {id:'studio',name:'Studio projects',table:'studio_projects',roles:['admin','producer'],fields:[['title','Project title','text',true],['project_type','Project type','text'],['description','Description','textarea']],defaults:{status:'planning'}},
+ {id:'social',name:'Social drafts',table:'social_posts',roles:['admin','editor'],fields:[['platform','Platform','text',true],['caption','Caption','textarea']],defaults:{status:'draft'}},
+ {id:'ads',name:'Advertising',table:'ad_campaigns',roles:['admin'],fields:[['name','Campaign name','text',true],['budget','Budget (GHS)','number'],['starts_at','Start date','datetime-local'],['ends_at','End date','datetime-local']],defaults:{status:'draft',currency:'GHS'}},
+ {id:'newsintel',name:'News Intelligence',table:'media_news_items',roles:['admin','editor','producer'],fields:[],defaults:{}}
+];
+function message(id,s,bad=false){const n=$(id);n.textContent=s;n.classList.remove('hidden');n.classList.toggle('bad',bad)}
+function allowed(a){return a.roles.includes(profile?.role)}
+function renderMetrics(){const items=[['Role',profile.role],['News','news_articles'],['TV','tv_channels'],['Radio','radio_stations']];$('metrics').innerHTML=items.map(x=>'<div class="metric"><strong>'+x[1]+'</strong><span>'+x[0]+'</span></div>').join('')}
+function renderTabs(){ $('tabs').innerHTML=areas.filter(allowed).map((a,i)=>'<button class="tab '+(i===0?'active':'')+'" data-id="'+a.id+'">'+a.name+'</button>').join('');$('tabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderArea(b.dataset.id)}));if(areas.some(allowed))renderArea(areas.find(allowed).id);else $('workspace').innerHTML='<p>Your account has no publishing permissions. Ask the MEDIA administrator to assign a suitable staff role.'}
+function renderArea(id){
+ const a=areas.find(x=>x.id===id);if(!a||!allowed(a))return;
+ if(id==='newsintel'){renderNewsIntelligence();return;}
+ const fields=a.fields.map(f=>{
+  const control=f[2]==='textarea'?'<textarea name="'+f[0]+'" '+(f[3]?'required':'')+'></textarea>':'<input name="'+f[0]+'" type="'+f[2]+'" '+(f[3]?'required':'')+' '+(f[2]==='number'?'min="0" step="0.01"':'')+'>';
+  return '<div class="field '+(f[2]==='textarea'?'full':'')+'"><label>'+f[1]+(f[3]?' *':'')+'</label>'+control+'</div>';
+ }).join('');
+ $('workspace').innerHTML='<h2>'+a.name+'</h2><p class="note">New records are saved as drafts or pending review. Public display requires the appropriate approval and rights confirmation.</p><form id="entryForm" class="formgrid">'+fields+'<div class="field full"><button type="submit">Save '+a.name+' draft</button></div></form><div class="note">This action writes to the real MEDIA Ghana database. A failed permission check is reported rather than hidden.</div>';
+ $('entryForm').addEventListener('submit',async e=>{
+  e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget).entries());
+  for(const k of Object.keys(data)){if(data[k]==='')delete data[k];if(['starts_at','ends_at'].includes(k)&&data[k])data[k]=new Date(data[k]).toISOString()}
+  Object.assign(data,a.defaults);
+  if(a.id==='news'&&!data.slug)data.slug=data.headline.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  if(a.id==='news')data.author_id=session.user.id;
+  if(a.id==='studio')data.owner_id=session.user.id;
+  if(a.id==='ads')data.advertiser_id=session.user.id;
+  const {error}=await supabase.from(a.table).insert(data);
+  if(error)message('deskStatus','Save failed: '+error.message,true);
+  else{message('deskStatus',a.name+' draft saved. It is not public until approved and published.');e.currentTarget.reset()}
+ });
+}
+
+async function renderNewsIntelligence(){
+ const canEdit=['admin','editor'].includes(profile?.role);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const stamp=v=>v?new Date(v).toLocaleString():'—';
+ $('workspace').innerHTML=
+  '<h2>Global News Intelligence Network</h2>'+
+  '<p class="note">Shared server-side RSS intake. Feeds are collected on a 15-minute schedule. All leads remain unpublished until an authorised editor reviews them.</p>'+
+  '<div class="row" style="margin:12px 0"><button id="runNewsIngest" '+(canEdit?'':'disabled')+'>Run feed collection now</button><button class="btn2" id="refreshNews">Refresh records</button><a class="btn btn2" href="/news-intelligence.html" target="_blank">Public intelligence overview ↗</a></div>'+
+  '<div id="newsIntelStatus" class="status">Loading shared newsroom records…</div>'+
+  (canEdit?
+   '<div class="panel" style="margin-top:14px;background:#0d1523"><h3>Add a source candidate (pending verification)</h3><p class="note">Only add feeds from publishers or official institutions you have checked. Use the final HTTPS feed address; redirecting feeds are rejected until corrected.</p>'+
+   '<form id="rssSourceForm" class="formgrid">'+
+   '<div class="field"><label>Publisher / institution</label><input name="name" required maxlength="120" placeholder="Source name"></div>'+
+   '<div class="field"><label>Coverage region</label><select name="region"><option>Ghana</option><option>West Africa</option><option>Africa</option><option>Global</option><option>International agency</option><option>Official / primary source</option></select></div>'+
+   '<div class="field"><label>Official website URL</label><input name="site_url" type="url" required placeholder="https://publisher.example"></div>'+
+   '<div class="field"><label>RSS / Atom feed URL</label><input name="feed_url" type="url" required placeholder="https://publisher.example/feed.xml"></div>'+
+   '<div class="field"><label>Source type</label><select name="source_type"><option>Publisher</option><option>News agency</option><option>Government / official</option><option>Research / data</option><option>Broadcaster</option><option>Other</option></select></div>'+
+   '<div class="field" style="align-self:end"><button type="submit">Save candidate for review</button></div></form></div>'
+   :'<p class="note">Your role is read-only for source management and collection runs. Editors and administrators manage feed sources.</p>')+
+  '<div class="panel" style="margin-top:14px;background:#0d1523"><h3>Ghana-first coverage intelligence</h3><p class="note">Coverage uses recorded story metadata only. No region is guessed from a headline.</p><div id="newsCoverageDashboard" class="note">Loading coverage metrics…</div><h3>Configured sources</h3><div id="rssSourceList" class="note">Loading…</div></div>'+
+  '<div class="panel" style="margin-top:14px;background:#0d1523"><h3>Collected story leads</h3><div class="row" style="margin:10px 0"><input id="intelSearch" placeholder="Search headlines or publishers" style="max-width:360px"><select id="intelStatus" style="max-width:210px"><option value="">All review statuses</option><option>New lead</option><option>Needs verification</option><option>Ready for editor</option><option>Rejected / duplicate</option><option>Archived</option></select></div><div id="rssStoryList" class="note">Loading…</div></div>'+
+  '<div class="panel" style="margin-top:14px;background:#0d1523"><h3>Collection history</h3><div id="rssRunList" class="note">Loading…</div></div>';
+
+ const status=(text,bad=false)=>{const el=$('newsIntelStatus');if(el){el.textContent=text;el.classList.toggle('bad',bad)}};
+ let sources=[],items=[],runs=[],candidates=[],coverage=[];
+ async function load(){
+  status('Refreshing shared newsroom records…');
+  const results=await Promise.all([
+   supabase.from('media_news_sources').select('*').order('created_at',{ascending:false}),
+   supabase.from('media_news_items').select('*').order('discovered_at',{ascending:false}).limit(150),
+   supabase.from('media_news_ingestion_runs').select('*').order('started_at',{ascending:false}).limit(8),
+   supabase.from('media_news_source_candidates').select('*').order('created_at',{ascending:false}).limit(100),
+   supabase.from('media_news_coverage_metrics').select('*').order('dimension_type').order('dimension_value')
+  ]);
+  const error=results.find(x=>x.error)?.error;
+  if(error){status('Could not load newsroom records: '+error.message,true);return}
+  sources=results[0].data||[];items=results[1].data||[];runs=results[2].data||[];candidates=results[3].data||[];coverage=results[4].data||[];
+  status('Connected to shared MEDIA database · '+sources.length+' sources · '+items.length+' recent leads · '+runs.length+' recent collection runs.');
+  renderLists();
+ }
+ function renderLists(){
+  const sourceMap=new Map(sources.map(s=>[s.id,s.name]));
+  const ghana=coverage.filter(x=>x.dimension_type==='Ghana region');
+  const other=coverage.filter(x=>x.dimension_type==='Other / unclassified region');
+  const topics=coverage.filter(x=>x.dimension_type==='Topic');
+  const activeSourceRows=coverage.filter(x=>x.dimension_type==='Active source region');
+  const candidateRows=coverage.filter(x=>x.dimension_type==='Source candidate status');
+  const ghanaTotal=ghana.reduce((n,x)=>n+Number(x.story_count||0),0);
+  const maxRegion=Math.max(1,...ghana.map(x=>Number(x.story_count||0)));
+  $('newsCoverageDashboard').innerHTML='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px"><div class="stat"><strong>'+items.length+'</strong><span>Recent story leads</span></div><div class="stat"><strong>'+ghanaTotal+'</strong><span>Stories tagged to Ghana regions</span></div><div class="stat"><strong>'+other.reduce((n,x)=>n+Number(x.story_count||0),0)+'</strong><span>Other / unclassified region</span></div><div class="stat"><strong>'+topics.length+'</strong><span>Recorded topic groups</span></div></div><h4>Ghana · 16-region coverage</h4>'+ghana.map(x=>'<div style="display:grid;grid-template-columns:minmax(115px,1fr) minmax(90px,3fr) 28px;gap:8px;align-items:center;margin:6px 0"><span>'+esc(x.dimension_value)+'</span><div style="height:9px;background:#263247;border-radius:20px;overflow:hidden"><div style="height:9px;width:'+Math.round(Number(x.story_count||0)/maxRegion*100)+'%;background:#d4ad65;border-radius:20px"></div></div><strong>'+Number(x.story_count||0)+'</strong></div>').join('')+'<h4>Other regional classifications</h4>'+(other.length?other.map(x=>'<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid #29364b"><span>'+esc(x.dimension_value)+'</span><strong>'+x.story_count+'</strong></div>').join(''):'<p class="note">No other regional metadata recorded.</p>')+'<h4>Topic mix</h4>'+(topics.length?topics.map(x=>'<span style="display:inline-block;border:1px solid #46536a;border-radius:20px;padding:5px 10px;margin:3px">'+esc(x.dimension_value)+' · '+x.story_count+'</span>').join(''):'<p class="note">No topic metadata recorded.</p>')+'<h4>Source network health</h4><p class="note">Active source regions: '+activeSourceRows.map(x=>esc(x.dimension_value)+' ('+x.story_count+')').join(' · ')+' | Candidate review groups: '+candidateRows.length+'</p>'+(ghanaTotal===0?'<p class="note">Coverage gap: no collected lead is currently tagged to any of Ghana’s 16 regions. This is a metadata gap, not evidence that no regional news exists.</p>':'');
+  const candidateMarkup=candidates.map(c=>'<article style="border:1px solid #806b3e;border-radius:10px;padding:12px;margin:8px 0"><strong>'+esc(c.publisher_name)+'</strong><div class="note">'+esc(c.region)+' · '+esc(c.language)+' · '+esc(c.source_type)+'</div><div class="note"><a href="'+esc(c.site_url)+'" target="_blank" rel="noopener">Publisher site ↗</a> · <a href="'+esc(c.feed_url)+'" target="_blank" rel="noopener">Candidate feed ↗</a></div><div class="note">Feed: '+esc(c.verification_status)+' · Rights: '+esc(c.permission_status)+' · Editorial: '+esc(c.editorial_status)+'</div><div class="note">'+esc(c.verification_notes||'Not yet checked')+'</div>'+(canEdit?'<div class="row" style="margin-top:8px"><button class="btn2" data-candidate-check="'+c.id+'">Verify feed</button><select data-candidate-permission="'+c.id+'" style="max-width:210px"><option value="unknown" '+(c.permission_status==='unknown'?'selected':'')+'>Rights not checked</option><option value="link_only_reviewed" '+(c.permission_status==='link_only_reviewed'?'selected':'')+'>Headline / excerpt / link reviewed</option><option value="permission_confirmed" '+(c.permission_status==='permission_confirmed'?'selected':'')+'>Permission confirmed</option><option value="restricted" '+(c.permission_status==='restricted'?'selected':'')+'>Restricted use</option><option value="denied" '+(c.permission_status==='denied'?'selected':'')+'>Permission denied</option></select>'+(c.verification_status==='verified'&&['link_only_reviewed','permission_confirmed'].includes(c.permission_status)&&c.editorial_status!=='approved'?'<button data-candidate-approve="'+c.id+'">Approve candidate</button>':'')+(c.verification_status==='verified'&&['link_only_reviewed','permission_confirmed'].includes(c.permission_status)&&c.editorial_status==='approved'&&!c.promoted_source_id?'<button data-candidate-promote="'+c.id+'">Promote to live feed</button>':'')+'</div>':'')+(c.promoted_source_id?'<div class="note">Promoted into live source registry.</div>':'')+'</article>').join('');
+$('rssSourceList').innerHTML=(candidateMarkup?'<h4>Source discovery and verification queue</h4>'+candidateMarkup:'<p class="note">No source candidates yet.</p>')+(sources.length?sources.map(s=>
+   '<div style="border:1px solid #29364b;border-radius:9px;padding:11px;margin:8px 0">'+
+   '<div class="row" style="justify-content:space-between"><strong>'+esc(s.name)+'</strong><span class="note">'+esc(s.region)+' · '+(s.is_active?'ACTIVE':'PAUSED')+'</span></div>'+
+   '<div class="note" style="margin:5px 0"><a href="'+esc(s.site_url)+'" target="_blank" rel="noopener">Publisher site ↗</a> · <a href="'+esc(s.feed_url)+'" target="_blank" rel="noopener">Feed ↗</a></div>'+
+   '<div class="note">Last checked: '+stamp(s.last_fetched_at)+' · '+esc(s.last_status||'Not checked')+(s.last_error?' · '+esc(s.last_error):'')+'</div>'+
+   (canEdit?'<div class="row" style="margin-top:8px"><button class="btn2" data-feed-toggle="'+s.id+'" data-active="'+s.is_active+'">'+(s.is_active?'Pause feed':'Activate feed')+'</button></div>':'')+
+   '</div>').join(''):'<p class="note">No shared RSS sources configured yet. Add verified feeds above to start scheduled collection.</p>';
+
+  const q=($('intelSearch')?.value||'').toLowerCase(),filter=$('intelStatus')?.value||'';
+  const shown=items.filter(x=>(!filter||x.review_status===filter)&&(!q||(x.title+' '+(sourceMap.get(x.source_id)||'')).toLowerCase().includes(q)));
+  $('rssStoryList').innerHTML=shown.length?shown.map(x=>
+   '<article style="border:1px solid #29364b;border-radius:10px;padding:12px;margin:8px 0">'+
+   '<div class="row" style="justify-content:space-between"><strong>'+esc(x.title)+'</strong><span class="note">'+esc(x.review_status)+'</span></div>'+
+   '<div class="note">'+esc(sourceMap.get(x.source_id)||'Source')+' · '+esc(x.region)+' · '+stamp(x.published_at||x.discovered_at)+(x.duplicate_of?' · POSSIBLE DUPLICATE':'')+'</div>'+
+   '<p class="note">'+esc(x.summary||'No feed summary supplied.')+'</p>'+
+   '<div class="row"><a href="'+esc(x.canonical_url||'#')+'" target="_blank" rel="noopener">Open original source ↗</a>'+
+   (canEdit?'<select data-intel-status="'+x.id+'" style="max-width:190px"><option '+(x.review_status==='New lead'?'selected':'')+'>New lead</option><option '+(x.review_status==='Needs verification'?'selected':'')+'>Needs verification</option><option '+(x.review_status==='Ready for editor'?'selected':'')+'>Ready for editor</option><option '+(x.review_status==='Rejected / duplicate'?'selected':'')+'>Rejected / duplicate</option><option '+(x.review_status==='Archived'?'selected':'')+'>Archived</option></select>':'')+
+   '</div></article>').join(''):'<p class="note">No matching story leads yet.</p>';
+
+  $('rssRunList').innerHTML=runs.length?runs.map(r=>
+   '<div style="border-bottom:1px solid #29364b;padding:8px 0"><strong>'+esc(r.status.toUpperCase())+'</strong> · '+stamp(r.started_at)+
+   '<div class="note">Sources: '+r.sources_checked+' · Seen: '+r.items_seen+' · Added: '+r.items_inserted+' · Duplicate flags: '+r.duplicates_flagged+' · Errors: '+r.errors_count+'</div></div>').join(''):'<p class="note">No collection runs recorded yet.</p>';
+ }
+ $('refreshNews').addEventListener('click',load);
+ $('intelSearch').addEventListener('input',renderLists);
+ $('intelStatus').addEventListener('change',renderLists);
+ $('rssSourceList').addEventListener('click',async e=>{
+  const check=e.target.closest('[data-candidate-check]');if(check){check.disabled=true;check.textContent='Checking…';const {data,error}=await supabase.functions.invoke('media-news-source-check',{body:{candidateId:check.dataset.candidateCheck}});if(error)status('Feed verification failed: '+error.message,true);else status(data.note||'Feed verification completed.',data.status!=='verified');await load();return;}
+  const approve=e.target.closest('[data-candidate-approve]');if(approve){const c=candidates.find(x=>x.id===approve.dataset.candidateApprove);if(!c||c.verification_status!=='verified'||!['link_only_reviewed','permission_confirmed'].includes(c.permission_status)){status('Approval blocked: verify the feed and record reuse clearance first.',true);return;}const {error}=await supabase.from('media_news_source_candidates').update({editorial_status:'approved',updated_at:new Date().toISOString()}).eq('id',c.id);if(error)status('Candidate approval failed: '+error.message,true);else status('Candidate approved for promotion.');await load();return;}
+  const promote=e.target.closest('[data-candidate-promote]');if(promote){const c=candidates.find(x=>x.id===promote.dataset.candidatePromote);if(!c||c.verification_status!=='verified'||!['link_only_reviewed','permission_confirmed'].includes(c.permission_status)||c.editorial_status!=='approved'){status('Promotion blocked: verification, rights review and editorial approval are required.',true);return;}const existing=await supabase.from('media_news_sources').select('id').eq('feed_url',c.feed_url).maybeSingle();if(existing.error){status('Could not check live sources: '+existing.error.message,true);return;}let sourceId=existing.data?.id;if(!sourceId){const added=await supabase.from('media_news_sources').insert({name:c.publisher_name,site_url:c.site_url,feed_url:c.feed_url,source_type:c.source_type,region:c.region,language:c.language,is_active:true,created_by:session.user.id}).select('id').single();if(added.error){status('Could not promote source: '+added.error.message,true);return;}sourceId=added.data.id;}const saved=await supabase.from('media_news_source_candidates').update({promoted_source_id:sourceId,updated_at:new Date().toISOString()}).eq('id',c.id);if(saved.error)status('Live source exists, but candidate link update failed: '+saved.error.message,true);else status('Verified and approved source promoted into the active collection network.');await load();return;}
+  const b=e.target.closest('[data-feed-toggle]');if(!b)return;
+  const active=b.dataset.active==='true';
+  const {error}=await supabase.from('media_news_sources').update({is_active:!active,updated_at:new Date().toISOString()}).eq('id',b.dataset.feedToggle);
+  if(error)status('Could not update feed: '+error.message,true);else await load();
+ });
+ $('rssSourceList').addEventListener('change',async e=>{const id=e.target.dataset.candidatePermission;if(!id)return;const {error}=await supabase.from('media_news_source_candidates').update({permission_status:e.target.value,updated_at:new Date().toISOString()}).eq('id',id);if(error)status('Reuse clearance update failed: '+error.message,true);else await load();});
+ $('rssStoryList').addEventListener('change',async e=>{
+  const id=e.target.dataset.intelStatus;if(!id)return;
+  const {error}=await supabase.from('media_news_items').update({review_status:e.target.value,reviewed_by:session.user.id,reviewed_at:new Date().toISOString()}).eq('id',id);
+  if(error)status('Could not update review status: '+error.message,true);else await load();
+ });
+ if(canEdit){
+  $('rssSourceForm').addEventListener('submit',async e=>{
+   e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget).entries());
+   if(!String(data.site_url).startsWith('https://')||!String(data.feed_url).startsWith('https://')){status('Both publisher and feed addresses must use HTTPS.',true);return}
+   data.publisher_name=data.name;delete data.name;Object.assign(data,{language:'en',topic_tags:[],created_by:session.user.id,discovery_method:'manual',verification_status:'pending',permission_status:'unknown',editorial_status:'pending_review'});
+   const {error}=await supabase.from('media_news_source_candidates').insert(data);
+   if(error)status('Could not save source candidate: '+error.message,true);else{e.currentTarget.reset();status('Candidate saved. Verify the feed, review reuse permissions and approve it before promotion.');await load()}
+  });
+  $('runNewsIngest').addEventListener('click',async()=>{
+   const b=$('runNewsIngest');b.disabled=true;b.textContent='Collecting feeds…';status('Starting secure feed collection…');
+   const {data,error}=await supabase.functions.invoke('media-news-ingest',{body:{trigger:'staff'}});
+   if(error)status('Collection request failed: '+error.message,true);
+   else status('Collection '+(data.status||'finished')+' · '+(data.sourcesChecked||0)+' sources checked · '+(data.itemsInserted||0)+' new leads · '+(data.duplicatesFlagged||0)+' duplicate flags · '+(data.errors?.length||0)+' feed errors.');
+   b.disabled=false;b.textContent='Run feed collection now';await load();
+  });
+ }
+ await load();
+}
+
+async function enter(s){session=s;const {data,error}=await supabase.from('media_profiles').select('display_name,role').eq('user_id',s.user.id).maybeSingle();if(error){message('loginStatus','Could not read staff permissions: '+error.message,true);return}if(!data){await supabase.auth.signOut();message('loginStatus','This account has no MEDIA staff profile. Ask the administrator to provision access.',true);return}profile=data;$('loginPanel').classList.add('hidden');$('deskPanel').classList.remove('hidden');$('who').textContent=(data.display_name||s.user.email)+' · '+data.role.toUpperCase();renderMetrics();renderTabs()}
+$('signIn').addEventListener('click',async()=>{const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)message('loginStatus',error.message,true);else await enter(data.session)});
+$('signOut').addEventListener('click',async()=>{await supabase.auth.signOut();location.reload()});
+const {data:{session:existing}}=await supabase.auth.getSession();if(existing)await enter(existing);
+</script></body></html>
