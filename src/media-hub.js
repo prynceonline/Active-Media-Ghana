@@ -12,14 +12,14 @@ const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 const safeURL = value => {
   try {
     const url = new URL(value);
-    return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
+    return url.protocol === 'https:' || (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname)) ? url.href : '';
   } catch { return ''; }
 };
 const approved = row => String(row.status || '').toLowerCase() === 'published' && row.rights_confirmed === true;
 const mediaKind = (url, type) => {
   const lower = String(url).toLowerCase().split('?')[0];
-  if (type === 'radio') return 'audio';
   if (lower.endsWith('.m3u8')) return 'hls';
+  if (type === 'radio') return 'audio';
   if (/\.(mp3|aac|ogg|opus|m4a)$/.test(lower)) return 'audio';
   if (/\.(mp4|m4v|webm|mov)$/.test(lower)) return 'video';
   return type === 'cinema' ? 'video' : 'hls';
