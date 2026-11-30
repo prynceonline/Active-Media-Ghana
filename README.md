@@ -39,3 +39,20 @@ Internet publishing and streaming are not a substitute for any authorisation req
 The repository currently contains the application shell and initial project foundation. The media engines, live content, authentication integration and production deployment are separate implementation stages and must be tested before being marked operational.
 
 **MEDIA ACTIVE GHANA — Ghana's Media. One Connected Platform.**
+
+## Implemented backend modules
+
+### Global News Intelligence Network
+
+The connected Supabase project now includes a secure RSS/Atom intake service:
+
+- Shared source registry, story lead queue and ingestion-run ledger.
+- RLS policies tied to MEDIA staff roles.
+- Scheduled RSS collection every 15 minutes using `pg_cron` and `pg_net`.
+- Supabase Edge Function `media-news-ingest` with server-side service credentials, scheduler-secret validation, feed size limits, ETag support and duplicate detection.
+- Editor-controlled review states; collected leads are never auto-published.
+- Operational deployment notes: [Global News Intelligence](docs/GLOBAL-NEWS-INTELLIGENCE.md).
+
+The initial smoke test collected 10 entries from the official Supabase GitHub Releases Atom feed. A repeat run saw the same 10 entries and inserted 0 new records, verifying duplicate protection. Publisher feeds should only be enabled after checking attribution, licensing and reuse terms.
+
+The Wix-hosted staff desk now includes the shared News Intelligence workspace. Existing TV, radio, cinema, studio, social, advertising and newsroom modules remain separate and preserved.
