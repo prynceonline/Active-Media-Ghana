@@ -15,9 +15,9 @@ The directory records:
 
 The private directory currently contains **40 candidates**:
 
-- **Greater Accra / Accra:** Joy FM, Adom FM, Hitz FM and Asempa FM.
+- **Greater Accra Region:** Joy FM, Adom FM, Hitz FM and Asempa FM.
 - **Ashanti Region:** Garden City Radio, Spirit FM, OTEC FM, ASHH FM, New Mercury FM, Sunsum FM, Shaft FM, Angel FM, Kessben FM, AP Radio, Oyerepa FM, Pure FM, Hello FM and Akoma FM.
-- **Kumasi:** Luv FM and Nhyira FM.
+- **Ashanti Region (Kumasi):** Luv FM and Nhyira FM.
 - **Bono Region:** Voice FM, Sky FM, Chris FM, Royal FM, Fire FM, Radio Bar, Cheers FM, Gift FM, Metro FM and Suncity Radio.
 - **Bono East Region:** Adars FM, Asta FM, Rock FM, Radio Bar Relay, Jerryson FM, Adepa FM, Fire Radio and Classic FM.
 - **Television:** Joy News and Adom TV.
@@ -47,9 +47,10 @@ The candidate table has RLS enabled. Admins and editors may add and update recor
 Migrations:
 - `supabase/migrations/202611300001_media_station_candidates.sql` creates the private directory and seeds the first eight candidates.
 - `supabase/migrations/202611300002_seed_ashanti_region_broadcaster_candidates.sql` adds the 14 Ashanti Region candidates.
-- `supabase/migrations/202611300003_seed_bono_bono_east_broadcaster_candidates.sql` adds 10 Bono and 8 Bono East candidates. All seed operations use `ON CONFLICT DO NOTHING`.
+- `supabase/migrations/202611300003_seed_bono_bono_east_broadcaster_candidates.sql` adds 10 Bono and 8 Bono East candidates.
+- `supabase/migrations/202611300004_normalize_initial_candidate_regions.sql` standardizes the six initial locality labels into Greater Accra Region and Ashanti Region without changing station identities or review states. All seed operations use `ON CONFLICT DO NOTHING`.
 
-A live database check confirmed 40 candidate records. All 40 remain pending verification, all have rights status `unknown`, and none has a direct stream URL. No candidate has been promoted to the public catalogue by this discovery expansion.
+A live database check confirmed 40 candidate records (34 radio candidates across Greater Accra, Ashanti, Bono and Bono East, plus two nationwide TV candidates). The initial Accra and Kumasi locality labels have been normalized to Greater Accra Region and Ashanti Region. All 40 remain pending verification, all have rights status `unknown`, and none has a direct stream URL. No candidate has been promoted to the public catalogue by this discovery expansion.
 
 ## Important operational limitation
 
