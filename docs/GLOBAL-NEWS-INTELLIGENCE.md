@@ -1,0 +1,55 @@
+# Global News Intelligence Network
+
+The MEDIA Supabase project powers a server-side RSS/Atom intake service that feeds the authenticated Staff Media Desk. The public Wix intelligence page remains a separate browser-local planning tool.
+
+## Components
+
+- `public.media_news_sources`: editor-managed publisher and feed registry.
+- `public.media_news_items`: shared, source-attributed story leads; not publication-ready articles.
+- `public.media_news_ingestion_runs`: run history and error counters.
+- `public.media_news_ingest_lock`: prevents overlapping collection runs.
+- `media-news-ingest` Edge Function: fetches HTTPS feeds, handles ETag/Last-Modified, limits each response to 1.5 MB and 20 entries, extracts RSS/Atom metadata, normalises canonical links and hashes titles/summaries.
+- `pg_cron` + `pg_net`: invokes the collector every 15 minutes.
+- Supabase Vault: stores the scheduler URL, public invocation JWT and a separate random scheduler secret.
+
+## Security and editorial controls
+
+- RLS is enabled on every new public table.
+- Editors/admins manage source records, run collection and update review status.
+- Producers can read the newsroom queue but cannot add feeds or change editorial decisions.
+- Anonymous users cannot read source records, ingestion logs or unpublished leads.
+- The Edge Function validates the scheduler secret or an authenticated staff user's actual `media_profiles.role`.
+- The service-role key is read only from the Edge Function's server environment; it is never shipped to the browser.
+- Feed URLs must use HTTPS, redirect responses are rejected, and local/private IP literals are blocked.
+- Ingestion stores headlines, summaries, author/date metadata and original links. It does not copy full articles, images or video.
+- Nothing is automatically verified, approved or published. The existing newsroom approval process remains authoritative.
+
+## Configure Vault secrets
+
+Create the following secrets in Supabase Vault. Do not commit real values to Git:
+
+1. `media_news_project_url` — the MEDIA Supabase project URL.
+2. `media_news_anon_key` — the project's legacy anon JWT used only for the scheduled function request's gateway JWT check.
+3. `media_news_ingest_secret` — a unique random secret. For example, generate it inside SQL with `encode(extensions.gen_random_bytes(32), 'hex')` and pass the result to `vault.create_secret(..., 'media_news_ingest_secret', ...)`.
+
+The Edge Function requires the standard server environment values `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`.
+
+## Deploy and schedule
+
+Deploy `supabase/functions/media-news-ingest/index.ts` as an Edge Function named `media-news-ingest` with JWT verification enabled. Then run `supabase/setup/media-news-cron.sql` after the Vault secrets exist.
+
+The cron schedule is every 15 minutes. The protected Staff Media Desk also provides a manual run button for authorised editors/admins.
+
+## Add a source
+
+Sign in at the protected Staff Media Desk, open **News Intelligence**, and add the publisher's official website and exact HTTPS RSS/Atom feed URL. Verify the publisher's reuse, attribution and commercial terms first. Keep feeds inactive or do not add them where permission is required but not yet obtained.
+
+The initial production smoke-test source is the official Supabase GitHub Releases Atom feed. It returned 10 entries on the first run; the repeat run returned 10 seen and 0 new inserts, confirming GUID-based deduplication. It is a technology-release source, not a substitute for licensed Ghanaian publisher feeds.
+
+## Operations
+
+- Review source errors and last-fetch timestamps in the Staff Media Desk.
+- Disable a source instead of deleting its history when a feed is retired.
+- Review duplicate flags and all factual claims before editorial use.
+- Check `cron.job` and `cron.job_run_details` for schedule state and run history.
+- `net._http_response` is short-lived diagnostic data; the durable run ledger is `media_news_ingestion_runs`.
