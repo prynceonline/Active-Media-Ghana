@@ -13,3 +13,6 @@ backups/
 # Local monitoring history and generated operations reports.
 data/monitoring/*.jsonl
 reports/operations.html
+
+# Incident state history is generated operational data.
+data/monitoring/incidents.jsonl
