@@ -1,0 +1,44 @@
+services:
+  owncast:
+    image: owncast/owncast:0.3.0
+    container_name: media-owncast
+    restart: unless-stopped
+    expose:
+      - "8080"
+    ports:
+      - "1935:1935/tcp"
+    volumes:
+      - ./owncast-data:/app/data
+    networks:
+      - media-stream
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: media-stream-proxy
+    restart: unless-stopped
+    depends_on:
+      - owncast
+    environment:
+      MEDIA_STREAM_DOMAIN: ${MEDIA_STREAM_DOMAIN:?Set MEDIA_STREAM_DOMAIN in your .env file}
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - media-stream
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  media-stream:
+    driver: bridge
+
+volumes:
+  caddy-data:
+  caddy-config:
