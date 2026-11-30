@@ -1,7 +1,7 @@
 import './styles.css';
 
 const modules = [
-  { id: 'overview', label: 'Overview', description: 'Your connected media destination.' },
+  { id: 'overview', label: 'Overview', description: 'Ghanaian news, broadcasting and entertainment in one connected home.' },
   { id: 'news', label: 'News', description: 'Newsroom and editorial publishing.' },
   { id: 'tv', label: 'TV & Live', description: 'Television channels and live broadcasts.' },
   { id: 'radio', label: 'Radio & Audio', description: 'Radio stations, podcasts and audio.' },
@@ -33,11 +33,11 @@ function render(active = 'overview') {
             </button>
           `).join('')}
         </nav>
-        <div class="sidebar-footer">One platform. Every media experience.</div>
+        <div class="sidebar-footer">Built in Ghana. Serving Ghana.</div>
       </aside>
       <main class="main">
         <header class="topbar">
-          <span class="workspace-label">GLOBAL MEDIA WORKSPACE</span>
+          <span class="workspace-label">GHANA MEDIA WORKSPACE</span>
           <span class="status"><i></i> Application foundation</span>
         </header>
         <section class="content">
@@ -54,7 +54,7 @@ function render(active = 'overview') {
           <div class="module-grid">
             ${modules.filter((item) => item.id !== 'overview').map((item) => `
               <button class="module-card" data-module="${item.id}">
-                <span class="card-kicker">MEDIA SERVICE</span>
+                <span class="card-kicker">GHANA MEDIA SERVICE</span>
                 <strong>${item.label}</strong>
                 <span>${item.description}</span>
                 <span class="card-link">Open module <b>→</b></span>
