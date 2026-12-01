@@ -114,6 +114,12 @@ export function initMediaHub(app) {
         <div class="mh-live-status"><span class="mh-status-dot"></span><span id="mh-status">Connecting to the MEDIA GHANA catalogue…</span></div>
       </div>
       ${renderOfficialDirectory()}
+      <section class="mh-candidate-directory" aria-label="Verified Ghana broadcaster directory">
+        <div class="mh-catalogue-heading"><div><div class="eyebrow">GHANA BROADCASTER DIRECTORY</div><h3>More local stations</h3></div><span id="mh-directory-count">Loading verified listings…</span></div>
+        <p>Verified station identities and official listening pages. These open the broadcaster's own website; they are not direct in-app streams and do not imply separate streaming rights.</p>
+        <div class="mh-directory-controls"><button type="button" class="active" data-directory-filter="all">All</button><button type="button" data-directory-filter="tv">TV</button><button type="button" data-directory-filter="radio">Radio</button><input id="mh-directory-search" type="search" placeholder="Find a Ghana station" aria-label="Search Ghana broadcaster directory"></div>
+        <div id="mh-directory-grid" class="mh-directory-grid"><div class="mh-empty">Loading verified official listings…</div></div>
+      </section>
       <div class="mh-player-layout">
         <div class="mh-player-shell">
           <div class="mh-player-top"><span>MEDIA GHANA PLAYER</span><span id="mh-player-state">READY</span></div>
@@ -138,6 +144,39 @@ export function initMediaHub(app) {
       <div class="mh-grid" id="mh-grid"><div class="mh-empty">Loading approved media…</div></div>
       <p class="mh-footnote">Only records marked approved/published and rights-confirmed are shown. If the catalogue is empty, authorised editors must add and approve real station or video records in the staff desk.</p>
     </section>`);
+
+  const directoryHost = app.querySelector('#mh-directory-grid');
+  const directoryCount = app.querySelector('#mh-directory-count');
+  let directoryItems = [];
+  let directoryFilter = 'all';
+  async function loadBroadcasterDirectory() {
+    const {data,error}=await supabase.from('media_station_candidates')
+      .select('id,media_type,station_name,broadcaster_group,region,frequency,official_listen_url,verification_status,rights_status,candidate_status')
+      .eq('verification_status','verified')
+      .in('candidate_status',['reviewing','ready_to_promote','promoted'])
+      .not('official_listen_url','is',null)
+      .order('station_name',{ascending:true})
+      .limit(100);
+    if(error) throw error;
+    directoryItems=(data||[]).filter(item=>item.rights_status!=='denied'&&item.rights_status!=='restricted'&&safeURL(item.official_listen_url));
+    directoryCount.textContent=`${directoryItems.length} verified official listings`;
+    const drawDirectory=()=>{
+      const q=app.querySelector('#mh-directory-search').value.trim().toLowerCase();
+      const rows=directoryItems.filter(item=>(directoryFilter==='all'||item.media_type===directoryFilter)&&[`${item.station_name} ${item.broadcaster_group||''} ${item.region||''} ${item.frequency||''}`].join(' ').toLowerCase().includes(q));
+      directoryHost.innerHTML=rows.length?rows.map(item=>`<a class="mh-directory-card" href="${escapeHTML(safeURL(item.official_listen_url))}" target="_blank" rel="noopener noreferrer"><span class="mh-directory-meta">${escapeHTML(item.media_type.toUpperCase())} · ${escapeHTML(item.region||'GHANA')}</span><strong>${escapeHTML(item.station_name)}</strong><small>${escapeHTML(item.broadcaster_group||'Independent broadcaster')} · ${escapeHTML(item.frequency||'Official online station')}</small><span class="mh-directory-action">OPEN OFFICIAL LISTENING PAGE ↗</span></a>`).join(''):'<div class="mh-empty">No matching verified stations in this category yet.</div>';
+    };
+    app.querySelectorAll('[data-directory-filter]').forEach(button=>button.addEventListener('click',()=>{
+      app.querySelectorAll('[data-directory-filter]').forEach(b=>b.classList.remove('active'));
+      button.classList.add('active');directoryFilter=button.dataset.directoryFilter;drawDirectory();
+    }));
+    app.querySelector('#mh-directory-search').addEventListener('input',drawDirectory);
+    drawDirectory();
+  }
+  loadBroadcasterDirectory().catch(error=>{
+    directoryCount.textContent='Directory temporarily unavailable';
+    directoryHost.innerHTML='<div class="mh-empty">The verified broadcaster directory could not be loaded. Try again later.</div>';
+    console.error('MEDIA GHANA broadcaster directory:',error);
+  });
 
   const statusEl = app.querySelector('#mh-status');
   const grid = app.querySelector('#mh-grid');
