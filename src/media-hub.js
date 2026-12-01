@@ -478,11 +478,13 @@ export function initMediaHub(app) {
     if (db.failed.length) setStatus('Some catalogue tables are not publicly readable. Check Supabase RLS and public read policies.', true);
     if (peer.error) setStatus(`PeerTube connection failed: ${peer.error}`, true);
     if (azura.error) setStatus(`AzuraCast connection failed: ${azura.error}`, true);
+    updateRemote();
     if (!peer.configured) app.querySelector('.mh-footnote').textContent += ' PeerTube discovery will activate when VITE_PEERTUBE_URL is configured for the deployed site.';
     if (!azura.configured) app.querySelector('.mh-footnote').textContent += ' Self-hosted radio automation will activate after an AzuraCast URL and approved station-ID allow-list are configured.';
   }).catch(error => {
     draw([]);
     setStatus(`Catalogue connection failed: ${error.message}`, true);
+    updateRemote();
   });
 
   window.addEventListener('beforeunload', () => {
