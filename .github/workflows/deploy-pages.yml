@@ -38,6 +38,8 @@ jobs:
         run: npm run check:streaming
       - name: Validate SRS Docker Compose configuration
         run: docker compose -f deploy/srs/compose.yaml --profile fallback config --quiet
+      - name: Validate Owncast Caddy configuration
+        run: docker run --rm -e MEDIA_STREAM_DOMAIN=live.example.com -v "$PWD/deploy/owncast/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
       - name: Validate media integrations and rights safeguards
         run: npm run check:media
       - name: Validate read-only media control room
