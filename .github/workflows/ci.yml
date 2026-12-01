@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: media-build-${{ github.ref }}
+  group: media-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
