@@ -412,7 +412,7 @@ export async function initPublicNews(app) {
         <div class="news-visual ${['gold','green','purple'][index % 3]}"><img src="${import.meta.env.BASE_URL}media/news-editorial-template.svg" alt="MEDIA ACTIVE Ghana newsroom editorial artwork" loading="lazy"><span class="visual-index">NEWS / 0${index + 1}</span><span class="visual-label">PUBLISHED</span></div>
         <div class="news-meta"><b>NEWSROOM</b><span>${date}</span></div>
         <h3>${title}</h3><p>${summary}</p>
-        ${source ? `<a class="read-link" href="${escapeHTML(source)}" target="_blank" rel="noopener noreferrer">Read at source <span>↗</span></a>` : `<span class="read-link">${sourceName}</span>`}
+        ${story.slug ? `<a class="read-link" href="./news.html?slug=${encodeURIComponent(story.slug)}">Read full story <span>↗</span></a>` : ``} ${source ? `<a class="read-link" href="${escapeHTML(source)}" target="_blank" rel="noopener noreferrer">Original source <span>↗</span></a>` : `<span class="read-link">${sourceName}</span>`}
       </article>`;
     }).join('');
   } catch (error) {
