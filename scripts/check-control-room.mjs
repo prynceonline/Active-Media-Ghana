@@ -13,10 +13,10 @@ const checks = [
   ['Public page is excluded from search indexing', html.includes('noindex,nofollow')],
   ['No write or mutation API is called', !/\.from\([^)]*\)\.(insert|update|upsert|delete)\s*\(/.test(html)]
 ];
-const script = html.match(/<script>([\\s\\S]*?)<\\/script>/i)?.[1];
+const script = html.split('<script>')[1]?.split('</script>')[0];
 if (script) {
   try { new vm.Script(script); checks.push(['Inline control-room JavaScript parses', true]); }
-  catch (error) { checks.push(['Inline control-room JavaScript parses', false]); process.stderr.write(error.message + '\\n'); }
+  catch (error) { checks.push(['Inline control-room JavaScript parses', false]); process.stderr.write(error.message + '\n'); }
 } else checks.push(['Inline control-room JavaScript exists', false]);
 let failed = false;
 for (const [label, passed] of checks) {
