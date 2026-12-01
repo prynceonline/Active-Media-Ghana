@@ -10,7 +10,8 @@
     "check:desk": "node scripts/check-wix-desk.mjs",
     "check:media": "node scripts/check-media-integrations.mjs",
     "check:control-room": "node scripts/check-control-room.mjs",
-    "check:newsroom": "node scripts/check-newsroom-workflow.mjs && node --check src/newsroom-desk.js"
+    "check:newsroom": "node scripts/check-newsroom-workflow.mjs && node --check src/newsroom-desk.js",
+    "check:infrastructure": "node scripts/check-infrastructure.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
