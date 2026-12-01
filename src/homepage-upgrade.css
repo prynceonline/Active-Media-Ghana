@@ -70,3 +70,159 @@ footer{background:#090b09}
 @media(max-width:900px){.ghana-ribbon{padding:0 4%}.hero-upgraded{padding:55px 6%}.broadcast-section{padding:65px 6%}.broadcast-cards{gap:12px}.broadcast-card{min-height:220px;padding:16px}}
 @media(max-width:650px){.ghana-ribbon{padding:0 5%;font-size:8px}.ghana-ribbon>span:last-child{font-size:7px;gap:6px}.hero-upgraded{padding:49px 6% 40px}.hero-broadcast-art{height:300px;margin-top:4px}.broadcast-overlay{left:3%;top:6%;padding:10px 12px}.broadcast-overlay b{font-size:18px}.hero-broadcast-art .floating-card{right:0;bottom:0}.news-grid{grid-template-columns:1fr}.news-card>p{min-height:0}.news-visual{height:205px}.broadcast-section{padding:55px 6%}.broadcast-heading{align-items:flex-start;flex-direction:column}.broadcast-cards{grid-template-columns:1fr}.broadcast-card{min-height:220px}.discover-section .service-card{min-height:155px}}
 @media(max-width:390px){.ghana-ribbon>span:last-child{display:none}.hero-upgraded h1{font-size:39px}}
+
+
+/* PREMIUM ATHLETIC EDITORIAL SYSTEM — original MEDIA Ghana art direction.
+   Inspired by high-performance sports editorial layouts; no third-party marks/assets. */
+:root{
+  --media-ink:#080a09;
+  --media-paper:#f7f7f3;
+  --media-acid:#d9ff38;
+  --media-red:#ef3f36;
+  --media-gold:#d7b36e;
+}
+body{background:var(--media-ink);color:#f7f7f3}
+.ghana-ribbon{background:#050606;color:#bfc1b8;border-bottom-color:#252923}
+.header{height:88px;padding-inline:6.5%;background:#090b0a;border-bottom:1px solid #343830}
+.brand{letter-spacing:.16em;font-size:15px}
+.brand-icon{border-radius:0;background:var(--media-acid);color:#080a09;width:42px;height:42px;font-style:italic}
+.brand b{color:var(--media-acid)}
+.brand small{color:#a7aaa1}
+.desktop-nav{gap:clamp(16px,2.4vw,36px);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.desktop-nav a{position:relative;padding-block:10px}
+.desktop-nav a:after{content:"";position:absolute;left:0;right:100%;bottom:0;height:2px;background:var(--media-acid);transition:right .2s}
+.desktop-nav a:hover:after{right:0}
+.login{border:0;background:var(--media-acid);color:#090b08;border-radius:0;font-weight:900}
+.search-open{font-size:23px}
+.hero-upgraded{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:640px;padding:92px 8% 84px;
+  grid-template-columns:1.04fr .96fr;gap:3%;
+  background:linear-gradient(112deg,#090b0a 0%,#111512 55%,#1a2019 100%);
+}
+.hero-upgraded:before{
+  content:"";position:absolute;z-index:-1;inset:0 0 0 auto;width:42%;
+  background:repeating-linear-gradient(135deg,transparent 0 31px,#ffffff08 32px 34px);
+  mask-image:linear-gradient(90deg,transparent,#000 38%);
+}
+.hero-upgraded:after{
+  content:"MEDIA / GHANA";position:absolute;z-index:-1;right:2%;bottom:-.12em;
+  font:900 clamp(76px,13vw,190px)/.8 Manrope,sans-serif;letter-spacing:-.09em;
+  color:#ffffff07;white-space:nowrap;pointer-events:none;
+}
+.hero-upgraded .overline{color:var(--media-acid);font-size:10px;letter-spacing:.22em}
+.hero-upgraded h1{
+  max-width:720px;margin:25px 0 22px;
+  font:900 clamp(52px,6.3vw,92px)/.91 Manrope,sans-serif;
+  letter-spacing:-.085em;text-transform:uppercase;
+}
+.hero-upgraded h1 em{color:var(--media-acid);font-style:normal}
+.hero-upgraded .hero-copy>p{max-width:470px;color:#c3c8be;font-size:15px;line-height:1.8}
+.hero-upgraded .btn{border-radius:0;text-transform:uppercase;letter-spacing:.08em;font-size:10px;padding:17px 21px}
+.hero-upgraded .btn.primary{background:var(--media-acid);color:#080a09}
+.hero-upgraded .btn.ghost{border-color:#6a7167}
+.hero-upgraded .play{color:var(--media-acid)}
+.hero-proof{color:#aeb4a9;gap:18px}
+.hero-proof b{color:#f4f6ee;font-size:9px}
+.hero-broadcast-art{height:440px;max-width:600px;margin-left:auto}
+.hero-studio-graphic{filter:grayscale(.28) contrast(1.08) drop-shadow(0 28px 34px #000b)}
+.broadcast-overlay{left:2%;top:8%;border-left:3px solid var(--media-acid);border-radius:0;background:#080b09ed}
+.broadcast-overlay .on-air{color:var(--media-acid)}
+.broadcast-overlay b{font-size:24px;text-transform:uppercase}
+.hero-broadcast-art .floating-card{
+  right:0;bottom:0;width:205px;border-radius:0;
+  background:var(--media-acid);color:#090b08;box-shadow:12px 12px 0 #080a09;
+}
+.hero-broadcast-art .floating-card .mini-live{color:#10130c;font-weight:900}
+.hero-broadcast-art .floating-card small{color:#353c2c}
+.ticker-upgraded{height:58px;background:var(--media-acid);color:#090b08}
+.ticker-upgraded .ticker-label{background:#090b08;color:var(--media-acid);padding-inline:30px}
+.ticker-upgraded>div{font-size:10px;font-weight:900;letter-spacing:.15em}
+.ticker-upgraded>div b{color:#59651c}
+.news-section{background:var(--media-paper);padding-top:100px;padding-bottom:100px}
+.news-section .eyebrow,.news-section .news-meta b{color:#62751c}
+.news-section h2{font-size:clamp(42px,5vw,64px);font-weight:900;letter-spacing:-.075em;text-transform:uppercase}
+.news-section h2 em{color:#78951c}
+.news-card{border:0;border-radius:0;box-shadow:none;background:#fff;padding-bottom:22px}
+.news-visual{border-bottom:4px solid var(--media-acid)}
+.news-card h3{font-size:18px;font-weight:800;letter-spacing:-.035em}
+.news-card .read-link{color:#52631a;text-transform:uppercase;font-size:10px;letter-spacing:.08em}
+.broadcast-section{background:#0b0e0b;padding-top:92px;padding-bottom:92px}
+.broadcast-heading h2{font-size:clamp(42px,5vw,64px);font-weight:900;letter-spacing:-.075em;text-transform:uppercase}
+.broadcast-heading h2 em{color:var(--media-acid)}
+.broadcast-heading p{color:#b4bbb0}
+.broadcast-heading .btn{border-radius:0;background:var(--media-acid);color:#080a08;text-transform:uppercase;letter-spacing:.08em;font-size:10px}
+.broadcast-card{
+  min-height:285px;padding:24px;border:1px solid #3b4437;border-radius:0;
+  background:#141a14;box-shadow:inset 0 -5px 0 var(--media-acid);
+}
+.broadcast-card:before{background:linear-gradient(0deg,#050705 0%,#050705b8 45%,#05070512 100%)}
+.broadcast-card img{filter:saturate(.72) contrast(1.08)}
+.broadcast-label{color:var(--media-acid);font-size:9px;font-weight:900}
+.broadcast-card b{font-size:26px;font-weight:900;text-transform:uppercase;letter-spacing:-.05em}
+.broadcast-card small{color:#e1e6dc;font-size:11px}
+.card-arrow{color:var(--media-acid)}
+.discover-section{background:#f1f2ec;padding-top:100px;padding-bottom:100px}
+.discover-section h2{font-size:clamp(42px,5vw,64px);font-weight:900;letter-spacing:-.075em;text-transform:uppercase}
+.discover-section h2 em{color:#78951c}
+.discover-section .eyebrow{color:#64751c}
+.discover-section .service-card{
+  min-height:275px;border:1px solid #d8ddd1;border-radius:0;
+  box-shadow:none;background:#fff;padding-top:135px;
+}
+.discover-section .service-art{height:118px;background:#111811}
+.discover-section .service-art:after{background:linear-gradient(0deg,#fff 0%,transparent 85%)}
+.discover-section .service-card h3{font-size:20px;font-weight:900;letter-spacing:-.045em;text-transform:uppercase}
+.discover-section .service-card:hover{border-color:#7d9826;box-shadow:7px 7px 0 #d9ff38;transform:translate(-3px,-3px)}
+.ghana-banner{background:#141914;border-top:4px solid var(--media-acid)}
+.ghana-banner h2{font-weight:900;letter-spacing:-.07em;text-transform:uppercase}
+.ghana-banner h2 em{color:var(--media-acid)}
+.ghana-emblem{border-radius:0;border:0}
+.banner-side{border-left:2px solid var(--media-acid)}
+footer{background:#050706;border-top:1px solid #343a31}
+footer .brand b{color:var(--media-acid)}
+.search-panel{backdrop-filter:blur(16px)}
+.search-box{border:1px solid #606c50;border-radius:0;background:#111710}
+.search-box label{color:var(--media-acid)}
+.search-box input{border-radius:0;border-color:#657054}
+:focus-visible{outline:3px solid var(--media-acid);outline-offset:4px}
+@media(max-width:900px){
+ .header{padding-inline:5%}
+ .hero-upgraded{padding:72px 6%;min-height:590px}
+ .hero-upgraded h1{font-size:clamp(48px,7vw,70px)}
+ .hero-broadcast-art{height:360px}
+ .broadcast-card{min-height:245px}
+}
+@media(max-width:650px){
+ .header{height:72px}
+ .hero-upgraded{padding:54px 6% 45px;grid-template-columns:1fr;gap:18px}
+ .hero-upgraded h1{font-size:clamp(43px,12vw,64px);max-width:560px}
+ .hero-upgraded .hero-copy>p{font-size:14px}
+ .hero-proof{margin-top:34px}
+ .hero-broadcast-art{height:285px;width:100%;margin:0 auto}
+ .hero-studio-graphic{object-fit:contain}
+ .broadcast-overlay{left:0;top:2%}
+ .hero-broadcast-art .floating-card{right:0;bottom:0;width:180px;padding:13px}
+ .ticker-upgraded{height:52px}
+ .ticker-upgraded>div{gap:22px;justify-content:flex-start;padding-right:20px}
+ .news-section,.discover-section{padding:66px 6%}
+ .broadcast-section{padding:66px 6%}
+ .broadcast-card{min-height:225px}
+ .discover-section .service-card{min-height:235px;padding:122px 15px 18px}
+ .discover-section .service-art{height:105px}
+ .ghana-banner{padding:48px 6%;grid-template-columns:72px 1fr;gap:18px}
+ .ghana-emblem{width:68px;height:68px}
+ .ghana-banner h2{font-size:34px}
+ .banner-side{grid-column:2;border-left:2px solid var(--media-acid);padding-left:14px}
+ footer{padding:25px 6%;flex-wrap:wrap}
+}
+@media(max-width:390px){
+ .hero-upgraded h1{font-size:41px}
+ .hero-broadcast-art{height:250px}
+ .hero-broadcast-art .floating-card{width:160px}
+ .discover-section .service-grid{grid-template-columns:1fr}
+ .discover-section .service-card{min-height:220px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
