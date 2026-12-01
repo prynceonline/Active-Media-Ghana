@@ -115,9 +115,9 @@ export function initMediaHub(app) {
       </div>
       ${renderOfficialDirectory()}
       <section class="mh-candidate-directory" aria-label="Verified Ghana broadcaster directory">
-        <div class="mh-catalogue-heading"><div><div class="eyebrow">GHANA BROADCASTER DIRECTORY</div><h3>More local stations</h3></div><span id="mh-directory-count">Loading verified listings…</span></div>
-        <p>Verified station identities and official listening pages. These open the broadcaster's own website; they are not direct in-app streams and do not imply separate streaming rights.</p>
-        <div class="mh-directory-controls"><button type="button" class="active" data-directory-filter="all">All</button><button type="button" data-directory-filter="tv">TV</button><button type="button" data-directory-filter="radio">Radio</button><input id="mh-directory-search" type="search" placeholder="Find a Ghana station" aria-label="Search Ghana broadcaster directory"></div>
+        <div class="mh-catalogue-heading"><div><div class="eyebrow">GHANA BROADCASTER DIRECTORY</div><h3>Ghana TV &amp; radio stations</h3></div><span id="mh-directory-count">Loading station listings…</span></div>
+        <p>Browse broadcaster identities. Only stations with a confirmed official online destination can be opened here; the directory does not claim that every station streams live or is cleared for in-app playback.</p>
+        <div class="mh-directory-controls"><button type="button" class="active" data-directory-filter="all">All</button><button type="button" data-directory-filter="tv">TV</button><button type="button" data-directory-filter="radio">Radio</button><button type="button" data-directory-filter="official">Official links</button><input id="mh-directory-search" type="search" placeholder="Find a Ghana station" aria-label="Search Ghana broadcaster directory"></div>
         <div id="mh-directory-grid" class="mh-directory-grid"><div class="mh-empty">Loading verified official listings…</div></div>
       </section>
       <div class="mh-player-layout">
@@ -169,10 +169,11 @@ export function initMediaHub(app) {
     if(error) throw error;
     directoryItems=(data||[]).filter(item=>item.rights_status!=='denied'&&item.rights_status!=='restricted');
     const verified=directoryItems.filter(item=>item.verification_status==='verified').length;
-    directoryCount.textContent=`${directoryItems.length} listed · ${verified} identities verified`;
+    const linked=directoryItems.filter(item=>Boolean(safeURL(item.official_listen_url))).length;
+    directoryCount.textContent=`${directoryItems.length} listed · ${verified} identities verified · ${linked} official links`;
     const drawDirectory=()=>{
       const q=app.querySelector('#mh-directory-search').value.trim().toLowerCase();
-      const rows=directoryItems.filter(item=>(directoryFilter==='all'||item.media_type===directoryFilter)&&[`${item.station_name} ${item.broadcaster_group||''} ${item.region||''} ${item.frequency||''}`].join(' ').toLowerCase().includes(q));
+      const rows=directoryItems.filter(item=>(directoryFilter==='all'||(directoryFilter==='official'?Boolean(safeURL(item.official_listen_url)):item.media_type===directoryFilter))&&[`${item.station_name} ${item.broadcaster_group||''} ${item.region||''} ${item.frequency||''}`].join(' ').toLowerCase().includes(q));
       directoryHost.innerHTML=rows.length?rows.map(item=>{
         const url=safeURL(item.official_listen_url);
         const verified=item.verification_status==='verified';
@@ -180,7 +181,7 @@ export function initMediaHub(app) {
         const details=`${item.broadcaster_group||'Broadcaster not yet confirmed'} · ${item.frequency||'Frequency not recorded'}`;
         const card=`<span class="mh-directory-meta">${escapeHTML(item.media_type.toUpperCase())} · ${escapeHTML(item.region||'GHANA')}</span><strong>${escapeHTML(item.station_name)}</strong><small>${escapeHTML(details)}</small><span class="mh-directory-status">${status}</span>${url?'<span class="mh-directory-action">OPEN OFFICIAL LISTENING PAGE ↗</span>':'<span class="mh-directory-pending">Official listening link not yet confirmed</span>'}`;
         return url?`<a class="mh-directory-card" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${card}</a>`:`<div class="mh-directory-card mh-directory-card-pending">${card}</div>`;
-      }).join(''):'<div class="mh-empty">No matching stations in this category yet.</div>';
+      }).join(''):'<div class="mh-empty">No matching stations in this category yet. Try All, TV or Radio.</div>';
     };
     app.querySelectorAll('[data-directory-filter]').forEach(button=>button.addEventListener('click',()=>{
       app.querySelectorAll('[data-directory-filter]').forEach(b=>b.classList.remove('active'));
