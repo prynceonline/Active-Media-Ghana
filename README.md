@@ -133,3 +133,8 @@ The browser build and deployment workflows compile this module. Successful compi
 ### Secure first administrator bootstrap
 
 The first-time staff access procedure is documented at [docs/STAFF-ACCESS-BOOTSTRAP.md](docs/STAFF-ACCESS-BOOTSTRAP.md). The current Supabase project has no Auth users or staff profiles, so an owner must invite the real administrator account and perform the one-time guarded role bootstrap before the protected Staff Desk can be used. RLS and role checks must remain enabled; do not expose service credentials or create public staff access.
+
+
+## Independent newsroom approval
+
+The newsroom database now records `approved_by` and `approved_at` for published stories. An article must be submitted to review before publication, and the approving administrator must be a different user from the recorded author. Database triggers enforce this even if a client bypasses the staff desk. Administrator corrections to already-published stories retain their published status and original approval record; editors cannot publish, archive, or edit published articles. The newsroom validation script checks these safeguards. A real authorised editor/admin session is still required for end-to-end user acceptance testing.
