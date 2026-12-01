@@ -1,6 +1,7 @@
 import './styles.css';
 import './homepage-upgrade.css';
 import './media-showcase.css';
+import './apple-inspired-homepage.css';
 import { initMediaHub, initPublicNews } from './media-hub.js';
 
 const modules = [
@@ -79,7 +80,6 @@ function render(){
  const closeSearch=app.querySelector('.search-close');
  const menuToggle=app.querySelector('.menu-toggle');
  const nav=app.querySelector('.desktop-nav');
- const toast=app.querySelector('.toast');
  const close=()=>{panel.hidden=true;openSearch.focus()};
  openSearch.onclick=()=>{panel.hidden=false;searchInput.focus()};
  closeSearch.onclick=close;
