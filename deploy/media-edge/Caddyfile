@@ -1,0 +1,14 @@
+{$OWNCAST_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy {$OWNCAST_UPSTREAM}
+}
+
+{$PEERTUBE_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy {$PEERTUBE_UPSTREAM}
+}
+
+{$AZURACAST_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy {$AZURACAST_UPSTREAM}
+}
