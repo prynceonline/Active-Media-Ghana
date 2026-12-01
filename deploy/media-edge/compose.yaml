@@ -1,0 +1,33 @@
+services:
+  caddy:
+    image: caddy:2.10.2-alpine
+    container_name: media-edge-gateway
+    restart: unless-stopped
+    environment:
+      OWNCAST_DOMAIN: ${OWNCAST_DOMAIN:?Set OWNCAST_DOMAIN}
+      PEERTUBE_DOMAIN: ${PEERTUBE_DOMAIN:?Set PEERTUBE_DOMAIN}
+      AZURACAST_DOMAIN: ${AZURACAST_DOMAIN:?Set AZURACAST_DOMAIN}
+      OWNCAST_UPSTREAM: ${OWNCAST_UPSTREAM:-media-owncast:8080}
+      PEERTUBE_UPSTREAM: ${PEERTUBE_UPSTREAM:-media-peertube-web:80}
+      AZURACAST_UPSTREAM: ${AZURACAST_UPSTREAM:-media-azuracast-web:80}
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - media-edge
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  media-edge:
+    name: media-edge
+    driver: bridge
+
+volumes:
+  caddy-data:
+  caddy-config:
