@@ -55,13 +55,13 @@
       "name": "PeerTube",
       "category": "on_demand_video",
       "role": "Video publishing and on-demand library",
-      "deployment": "to_be_selected",
-      "status": "planned",
+      "deployment": "compose",
+      "status": "configuration_committed",
       "host_group": "video-platform",
       "public_url": null,
       "health_url": null,
       "depends_on": [],
-      "notes": "Architecture and resource requirements must be designed before deployment."
+      "notes": "PeerTube Compose package and CI validation are committed; no production host, DNS, runtime health check or approved public video allow-list is configured yet."
     },
     {
       "id": "mediamtx",

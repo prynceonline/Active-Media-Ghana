@@ -40,6 +40,23 @@ class RegistryValidationTests(unittest.TestCase):
         errors = servicectl.validate_registry(registry)
         self.assertTrue(any("health_url" in error for error in errors))
 
+    def test_peertube_registry_matches_committed_compose_package(self):
+        registry = servicectl.load_registry()
+        service = next(item for item in registry["services"] if item["id"] == "peertube")
+        self.assertEqual(service["deployment"], "compose")
+        self.assertEqual(service["status"], "configuration_committed")
+        self.assertTrue((ROOT / "deploy" / "peertube" / "compose.yaml").is_file())
+        self.assertIsNone(service["public_url"])
+        self.assertIsNone(service["health_url"])
+
+    def test_unprovisioned_environment_is_not_reported_as_live(self):
+        registry = servicectl.load_registry()
+        self.assertEqual(registry["environment"], "not_provisioned")
+        for service in registry["services"]:
+            if service["id"] in {"owncast", "caddy", "azuracast", "peertube"}:
+                self.assertIsNone(service["public_url"])
+                self.assertIsNone(service["health_url"])
+
 
 if __name__ == "__main__":
     unittest.main()
