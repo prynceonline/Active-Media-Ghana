@@ -28,7 +28,7 @@ docker compose --profile fallback ps
 docker compose --profile fallback logs --tail=100 srs
 ```
 
-The image uses the SRS 6 major tag. Review upstream release notes and pin a tested immutable digest for production change control.
+The image is pinned to SRS v6.0-r3, the upstream stable 6.0-r3 release. For production change control, resolve and pin the tested platform-specific image digest as well.
 
 ## Local smoke test
 
