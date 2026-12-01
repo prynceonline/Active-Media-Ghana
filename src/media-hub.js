@@ -113,6 +113,7 @@ export function initMediaHub(app) {
           <p>Choose an approved station or video. The player opens here and adapts to supported stream formats.</p></div>
         <div class="mh-live-status"><span class="mh-status-dot"></span><span id="mh-status">Connecting to the MEDIA GHANA catalogue…</span></div>
       </div>
+      ${renderOfficialDirectory()}
       <div class="mh-player-layout">
         <div class="mh-player-shell">
           <div class="mh-player-top"><span>MEDIA GHANA PLAYER</span><span id="mh-player-state">READY</span></div>
@@ -128,7 +129,6 @@ export function initMediaHub(app) {
         <p>Stations appear here only after a direct stream is tested, approved and configured. Select an approved item below to play inside this player.</p>
         <div id="mh-station-readiness-grid" class="mh-readiness-grid"><div class="mh-empty">Checking approved in-app streams…</div></div>
       </section>
-      ${renderOfficialDirectory()}
       <div class="mh-catalogue-heading"><div><div class="eyebrow">APPROVED CONTENT</div><h3>Explore the catalogue</h3></div>
         <input id="mh-search" type="search" placeholder="Search stations and videos" aria-label="Search media catalogue">
       </div>
