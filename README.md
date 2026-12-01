@@ -39,6 +39,17 @@ Internet publishing and streaming are not a substitute for any authorisation req
 The repository currently contains the application shell and initial project foundation. The media engines, live content, authentication integration and production deployment are separate implementation stages and must be tested before being marked operational.
 
 
+## Infrastructure, supply-chain and database performance upgrades
+
+- GitHub CodeQL JavaScript/TypeScript scanning runs on pushes, pull requests and a weekly schedule. It uses the supported CodeQL Action v4 and grants code-scanning write permission only to the analysis job.
+- GitHub Actions build and Pages deployment pipelines run the infrastructure safeguards test and `npm audit --audit-level=high` before packaging the site.
+- Dependabot is configured for weekly npm and GitHub Actions dependency updates.
+- The Supabase migration `20261201110000_media_performance_fk_indexes.sql` adds five non-destructive indexes to foreign-key columns used by the programme schedule, station verification and stream-test history.
+- The five indexes were confirmed in `pg_indexes`; the Supabase performance advisor no longer reports unindexed foreign keys for these tables. The security advisor currently reports no security warnings.
+- Existing catalogue and editorial rights gates remain intact. These infrastructure upgrades do not create staff accounts, grant rebroadcast rights, or provision a live streaming host.
+
+The repository does not currently contain a committed npm lockfile. CI still resolves dependency ranges during installation; a committed lockfile should be added after generating and validating it in a real npm environment so future builds can use `npm ci` reproducibly.
+
 ## Live launch-readiness monitoring
 
 The read-only [Control Room](./control-room.html) now distinguishes database availability from minimum launch readiness. Its server-side health endpoint separately counts published newsroom articles and only TV, radio and cinema records whose status is `published` and whose `rights_confirmed` flag is true. It reports the missing launch prerequisites without exposing station URLs, credentials or private records.
