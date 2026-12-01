@@ -20,11 +20,19 @@ const serviceHeaders = () => ({
 function safeHttps(value: string) {
   try {
     const u = new URL(value);
-    const host = u.hostname.toLowerCase();
+    const host = u.hostname.toLowerCase().replace(/\\.$/, "");
     if (u.protocol !== "https:" || u.username || u.password) return false;
-    if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return false;
-    if (/^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host.includes(":")) return false;
+    if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return false;
+    // Reject IPv4, IPv6 and numeric/obfuscated host forms before outbound requests.
+    if (/^[\\d.]+$/.test(host) || host.includes(":")) return false;
     return true;
+  } catch { return false; }
+}
+function belongsToPublisher(siteUrl: string, feedUrl: string) {
+  try {
+    const siteHost = new URL(siteUrl).hostname.toLowerCase().replace(/^www\\./, "").replace(/\\.$/, "");
+    const feedHost = new URL(feedUrl).hostname.toLowerCase().replace(/^www\\./, "").replace(/\\.$/, "");
+    return Boolean(siteHost && feedHost && (feedHost === siteHost || feedHost.endsWith("." + siteHost)));
   } catch { return false; }
 }
 async function db(path: string, init: RequestInit = {}) {
@@ -63,12 +71,13 @@ Deno.serve(async (req: Request) => {
     const rows = await db(`media_news_source_candidates?id=eq.${id}&select=id,publisher_name,site_url,feed_url&limit=1`);
     const candidate = rows?.[0];
     if (!candidate) return reply({ error: "Source candidate not found." }, 404, origin);
-    if (!safeHttps(candidate.site_url) || !safeHttps(candidate.feed_url)) {
+    if (!safeHttps(candidate.site_url) || !safeHttps(candidate.feed_url) || !belongsToPublisher(candidate.site_url, candidate.feed_url)) {
+      const note = "Publisher and feed URLs must use HTTPS, avoid IP/local hosts, and the feed host must be the publisher host or one of its subdomains.";
       await db(`media_news_source_candidates?id=eq.${id}`, {
         method: "PATCH",
-        body: JSON.stringify({ verification_status: "failed", last_checked_at: new Date().toISOString(), verification_notes: "Both publisher and feed URLs must be external HTTPS addresses.", updated_at: new Date().toISOString() }),
+        body: JSON.stringify({ verification_status: "failed", last_checked_at: new Date().toISOString(), verification_notes: note, updated_at: new Date().toISOString() }),
       });
-      return reply({ status: "failed", error: "Both publisher and feed URLs must be external HTTPS addresses." }, 422, origin);
+      return reply({ status: "failed", error: note }, 422, origin);
     }
 
     const controller = new AbortController();
