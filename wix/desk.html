@@ -287,6 +287,7 @@ $('rssSourceList').innerHTML=(candidateMarkup?'<h4>Source discovery and verifica
    '<div class="note">'+esc(sourceMap.get(x.source_id)||'Source')+' · '+esc(x.region)+' · '+stamp(x.published_at||x.discovered_at)+(x.duplicate_of?' · POSSIBLE DUPLICATE':'')+'</div>'+
    '<p class="note">'+esc(x.summary||'No feed summary supplied.')+'</p>'+
    '<div class="row"><a href="'+esc(x.canonical_url||'#')+'" target="_blank" rel="noopener">Open original source ↗</a>'+
+   (canEdit&&x.review_status==='Ready for editor'&&x.canonical_url?'<button class="btn2" data-create-news-draft="'+x.id+'">Create newsroom draft</button>':'')+
    (canEdit?'<select data-intel-status="'+x.id+'" style="max-width:190px"><option '+(x.review_status==='New lead'?'selected':'')+'>New lead</option><option '+(x.review_status==='Needs verification'?'selected':'')+'>Needs verification</option><option '+(x.review_status==='Ready for editor'?'selected':'')+'>Ready for editor</option><option '+(x.review_status==='Rejected / duplicate'?'selected':'')+'>Rejected / duplicate</option><option '+(x.review_status==='Archived'?'selected':'')+'>Archived</option></select>':'')+
    '</div>'+
    (canEdit?'<div class="row" style="margin-top:8px"><label class="note">Classify region <select data-intel-region="'+x.id+'" style="max-width:190px"><option value="">Choose region…</option>'+['Ahafo','Ashanti','Bono','Bono East','Central','Eastern','Greater Accra','North East','Northern','Oti','Savannah','Upper East','Upper West','Volta','Western','Western North','West Africa','Africa','Global','Unclassified'].map(v=>'<option value="'+v+'" '+(x.region===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label class="note">Topic <select data-intel-topic="'+x.id+'" style="max-width:190px"><option value="">Choose topic…</option>'+['Politics','Governance','Business','Economy','Education','Health','Crime & Courts','Sports','Entertainment','Technology','Environment','Agriculture','Transport','Culture','Humanitarian','Other'].map(v=>'<option value="'+v+'" '+(x.topic===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div>':'')+
@@ -309,6 +310,31 @@ $('rssSourceList').innerHTML=(candidateMarkup?'<h4>Source discovery and verifica
   if(error)status('Could not update feed: '+error.message,true);else await load();
  });
  $('rssSourceList').addEventListener('change',async e=>{const id=e.target.dataset.candidatePermission;if(!id)return;const {error}=await supabase.from('media_news_source_candidates').update({permission_status:e.target.value,updated_at:new Date().toISOString()}).eq('id',id);if(error)status('Reuse clearance update failed: '+error.message,true);else await load();});
+ $('rssStoryList').addEventListener('click',async e=>{
+  const button=e.target.closest('[data-create-news-draft]');
+  if(!button)return;
+  const lead=items.find(item=>item.id===button.dataset.createNewsDraft);
+  if(!lead||lead.review_status!=='Ready for editor'||!lead.canonical_url){status('Draft creation blocked: the lead must be reviewed and have its original source URL.',true);return;}
+  button.disabled=true;button.textContent='Creating draft…';
+  const existing=await supabase.from('news_articles').select('id,slug').eq('source_url',lead.canonical_url).limit(1).maybeSingle();
+  if(existing.error){status('Could not check for an existing newsroom draft: '+existing.error.message,true);button.disabled=false;button.textContent='Create newsroom draft';return;}
+  if(existing.data){status('A newsroom article already references this source (/'+existing.data.slug+'.html). No duplicate draft was created.',true);button.disabled=false;button.textContent='Create newsroom draft';return;}
+  const baseSlug=String(lead.title||'news-story').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,72)||'news-story';
+  const draft={
+   headline:lead.title,
+   slug:baseSlug+'-'+lead.id.slice(0,8),
+   summary:lead.summary||'',
+   body:'',
+   source_name:sources.find(source=>source.id===lead.source_id)?.name||'Original publisher',
+   source_url:lead.canonical_url,
+   status:'draft',
+   author_id:session.user.id
+  };
+  const saved=await supabase.from('news_articles').insert(draft).select('id,slug').single();
+  if(saved.error){status('Newsroom draft could not be created: '+saved.error.message,true);button.disabled=false;button.textContent='Create newsroom draft';return;}
+  status('Newsroom draft created. It is unpublished and must be checked, completed and approved by an editor before publication.');
+  button.textContent='Draft created';button.disabled=true;
+ });
  $('rssStoryList').addEventListener('change',async e=>{
   const regionId=e.target.dataset.intelRegion;
   const topicId=e.target.dataset.intelTopic;
