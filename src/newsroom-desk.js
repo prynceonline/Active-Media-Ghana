@@ -19,12 +19,13 @@ async function refresh(){
  say('Refreshing newsroom queue…');
  const [l,a]=await Promise.all([
   db.from('media_news_items').select('id,title,summary,canonical_url,region,review_status,published_at,discovered_at,source_id,media_news_sources(name)').order('discovered_at',{ascending:false}).limit(100),
-  db.from('news_articles').select('id,slug,headline,summary,body,source_name,source_url,status,published_at,created_at').order('created_at',{ascending:false}).limit(100)
+  db.from('news_articles').select('id,slug,headline,summary,body,source_name,source_url,status,published_at,created_at,author_id').order('created_at',{ascending:false}).limit(100)
  ]);
  if(l.error)throw l.error;if(a.error)throw a.error;
  leads=l.data||[];articles=a.data||[];
  $('#lead-count').textContent=leads.filter(x=>x.review_status==='New lead').length;
- $('#draft-count').textContent=articles.filter(x=>x.status!=='published').length;
+ $('#draft-count').textContent=articles.filter(x=>x.status==='draft').length;
+ $('#review-count').textContent=articles.filter(x=>x.status==='review').length;
  $('#published-count').textContent=articles.filter(x=>x.status==='published').length;
  renderLeads();renderArticles();say('Queue refreshed. No story has been published automatically.');
 }
@@ -40,20 +41,31 @@ async function createDraft(id,button){
  say('Draft created. Add original reporting and verify before publication.');await refresh();
 }
 function renderArticles(){
- $('#articles').innerHTML=articles.length?articles.map(a=>`<article class="article"><div class="meta">${esc(a.status)} · ${esc(date(a.created_at))}</div><h3>${esc(a.headline)}</h3><p>${esc(a.summary)}</p><div class="editor"><label>Headline<input data-headline="${a.id}" value="${esc(a.headline)}" maxlength="220"></label><label>Summary<textarea data-summary="${a.id}" maxlength="1200">${esc(a.summary)}</textarea></label><label>Original editorial article body<textarea data-body="${a.id}" maxlength="20000" placeholder="Write your own verified report. Do not paste the source publisher's full article.">${esc(a.body)}</textarea></label><div class="row"><label>Source name<input data-source-name="${a.id}" value="${esc(a.source_name)}"></label><label>Source URL<input data-source-url="${a.id}" type="url" value="${esc(a.source_url)}"></label></div><div class="actions"><button data-save="${a.id}" class="secondary">SAVE DRAFT</button>${a.status==='published'?'':`<button data-publish="${a.id}">PUBLISH AFTER EDITORIAL CHECK</button>`}</div></div></article>`).join(''):'<p class="muted">No editorial drafts yet. Create a draft from a lead above.</p>';
- $('#articles').querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>saveArticle(b.dataset.save,false)));
- $('#articles').querySelectorAll('[data-publish]').forEach(b=>b.addEventListener('click',()=>saveArticle(b.dataset.publish,true)));
+ $('#articles').innerHTML=articles.length?articles.map(a=>{
+  const locked=role==='editor'&&a.status==='published';
+  const disabled=locked?'disabled':'';
+  const saveLabel=a.status==='review'?'SAVE REVIEW COPY':'SAVE DRAFT';
+  const submitButton=role==='editor'&&a.status==='draft'?'<button data-submit-review="'+a.id+'">SUBMIT FOR EDITORIAL REVIEW</button>':'';
+  const publishButton=role==='admin'&&a.status==='review'?'<button data-publish="'+a.id+'">APPROVE & PUBLISH</button>':'';
+  return `<article class="article"><div class="meta">${esc(a.status)} · ${esc(date(a.created_at))}</div><h3>${esc(a.headline)}</h3><p>${esc(a.summary)}</p><div class="editor"><label>Headline<input data-headline="${a.id}" value="${esc(a.headline)}" maxlength="220" ${disabled}></label><label>Summary<textarea data-summary="${a.id}" maxlength="1200" ${disabled}>${esc(a.summary)}</textarea></label><label>Original editorial article body<textarea data-body="${a.id}" maxlength="20000" placeholder="Write your own verified report. Do not paste the source publisher's full article." ${disabled}>${esc(a.body)}</textarea></label><div class="row"><label>Source name<input data-source-name="${a.id}" value="${esc(a.source_name)}" ${disabled}></label><label>Source URL<input data-source-url="${a.id}" type="url" value="${esc(a.source_url)}" ${disabled}></label></div><div class="actions">${locked?'':`<button data-save="${a.id}" class="secondary">${saveLabel}</button>`}${submitButton}${publishButton}</div>${locked?'<p class="muted">Published story · editor view only. Administrator access is required for changes.</p>':''}</div></article>`;
+ }).join(''):'<p class="muted">No editorial drafts yet. Create a draft from a lead above.</p>';
+ $('#articles').querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>saveArticle(b.dataset.save,'save')));
+ $('#articles').querySelectorAll('[data-submit-review]').forEach(b=>b.addEventListener('click',()=>saveArticle(b.dataset.submitReview,'review')));
+ $('#articles').querySelectorAll('[data-publish]').forEach(b=>b.addEventListener('click',()=>saveArticle(b.dataset.publish,'publish')));
 }
-async function saveArticle(id,publish){
+async function saveArticle(id,action='save'){
  const get=k=>$('#articles').querySelector('['+k+'="'+id+'"]')?.value?.trim()||'';
  const headline=get('data-headline'),summary=get('data-summary'),body=get('data-body'),sourceName=get('data-source-name'),sourceUrl=get('data-source-url');
- if(!headline||!summary||!body||body.length<80){say('Add a clear headline, summary and at least 80 characters of original editorial copy before saving or publishing.');return}
+ if(!headline||headline.length<10||!summary||summary.length<20||!body||body.length<80){say('Add a clear headline, a useful summary and at least 80 characters of original editorial copy.');return}
  let parsed;try{parsed=new URL(sourceUrl);if(parsed.protocol!=='https:')throw 0}catch{say('A valid HTTPS source URL is required.');return}
- if(publish&&!confirm('Confirm that you have checked the facts, attribution, source link, originality and editorial standards. Publish this story publicly?'))return;
- const payload={headline,summary,body,source_name:sourceName||'MEDIA ACTIVE GHANA',source_url:parsed.href,status:publish?'published':'draft',published_at:publish?new Date().toISOString():null,updated_at:new Date().toISOString()};
+ if(action==='publish'&&role!=='admin'){say('Only an administrator can approve and publish a story.');return}
+ if(action==='publish'&&!confirm('Confirm that you have checked the facts, attribution, source link, originality and editorial standards. Publish this story publicly?'))return;
+ const existing=articles.find(a=>a.id===id);
+ const status=action==='publish'?'published':action==='review'?'review':existing?.status==='review'?'review':'draft';
+ const payload={headline,summary,body,source_name:sourceName||'MEDIA ACTIVE GHANA',source_url:parsed.href,status,published_at:status==='published'?new Date().toISOString():null,updated_at:new Date().toISOString()};
  const {error}=await db.from('news_articles').update(payload).eq('id',id);
  if(error){say('Save failed: '+error.message);return}
- say(publish?'Story published. It is now eligible for the public newsroom feed.':'Draft saved.');await refresh();
+ say(action==='publish'?'Administrator approval recorded. Story published.':action==='review'?'Draft submitted to the administrator for review.':'Draft saved.');await refresh();
 }
 $('#login-form').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);$('#login-status').textContent='Signing in…';const {data,error}=await db.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error){$('#login-status').textContent='Sign-in failed: '+error.message;return}try{await startSession(data.session)}catch(err){$('#login-status').textContent=err.message}});
 $('#signout').onclick=async()=>{await db.auth.signOut();location.reload()};
