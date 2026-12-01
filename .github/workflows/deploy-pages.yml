@@ -28,6 +28,10 @@ jobs:
           node-version: '22'
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Validate Wix staff desk module
+        run: npm run check:desk
+      - name: Validate media integrations and rights safeguards
+        run: npm run check:media
       - name: Validate read-only media control room
         run: npm run check:control-room
       - name: Validate newsroom approval workflow
@@ -49,7 +53,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     needs: build
     permissions:
       pages: write
