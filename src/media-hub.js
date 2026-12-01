@@ -4,6 +4,8 @@ import Hls from 'hls.js';
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://mftbsztcfxydadcyedup.supabase.co';
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_Y-rEfN-1YmFYw1bjWz_3Ng_nHjHc5wV';
 const PEERTUBE_URL = (import.meta.env.VITE_PEERTUBE_URL || window.MEDIA_GHANA_CONFIG?.peertubeUrl || '').replace(/\/$/, '');
+const AZURACAST_URL = (import.meta.env.VITE_AZURACAST_URL || window.MEDIA_GHANA_CONFIG?.azuracastUrl || '').replace(/\/$/, '');
+const AZURACAST_STATION_IDS = String(import.meta.env.VITE_AZURACAST_STATION_IDS || window.MEDIA_GHANA_CONFIG?.azuracastStationIds || '').split(',').map(value => value.trim()).filter(Boolean);
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -208,6 +210,49 @@ export function initMediaHub(app) {
     return { records, failed };
   }
 
+  async function loadAzuraCast() {
+    // Only explicitly allow-listed stations from the operator's own AzuraCast
+    // instance can enter the public catalogue. A public API response alone is
+    // not proof of broadcast rights.
+    if (!AZURACAST_URL || !AZURACAST_STATION_IDS.length) {
+      return { records: [], configured: false };
+    }
+    const base = safeURL(AZURACAST_URL);
+    if (!base) return { records: [], configured: true, error: 'AzuraCast URL must use HTTPS.' };
+    try {
+      const response = await fetch(`${base}/api/nowplaying`, {
+        headers: { Accept: 'application/json' },
+        credentials: 'omit'
+      });
+      if (!response.ok) throw new Error(`AzuraCast returned HTTP ${response.status}`);
+      const payload = await response.json();
+      if (!Array.isArray(payload)) throw new Error('AzuraCast returned an unexpected station catalogue.');
+      const allowed = new Set(AZURACAST_STATION_IDS);
+      const records = payload.filter(entry => {
+        const station = entry.station || {};
+        return allowed.has(String(station.id)) && station.is_online === true && !!safeURL(station.listen_url);
+      }).map(entry => {
+        const station = entry.station || {};
+        const current = entry.now_playing?.song || {};
+        const title = station.name || 'MEDIA GHANA Radio';
+        return {
+          id: `azuracast-radio-${station.id}`,
+          kind: 'radio',
+          kindLabel: entry.live?.is_live ? 'LIVE BROADCAST' : 'RADIO',
+          title,
+          subtitle: current.title ? `Now playing: ${current.title}` : 'Live radio',
+          category: 'AZURACAST RADIO',
+          url: safeURL(station.listen_url),
+          image: safeURL(current.art || station.art || '')
+        };
+      });
+      catalogue.push(...records);
+      return { records, configured: true };
+    } catch (error) {
+      return { records: [], configured: true, error: error.message };
+    }
+  }
+
   async function loadPeerTube() {
     if (!PEERTUBE_URL) return { records: [], configured: false };
     const base = safeURL(PEERTUBE_URL);
@@ -259,7 +304,7 @@ export function initMediaHub(app) {
   }));
   app.querySelector('#mh-search').addEventListener('input', filter);
 
-  Promise.all([loadDatabase(), loadPeerTube()]).then(([db, peer]) => {
+  Promise.all([loadDatabase(), loadPeerTube(), loadAzuraCast()]).then(([db, peer, azura]) => {
     const count = catalogue.length;
     if (count) {
       draw(catalogue);
@@ -270,7 +315,9 @@ export function initMediaHub(app) {
     }
     if (db.failed.length) setStatus('Some catalogue tables are not publicly readable. Check Supabase RLS and public read policies.', true);
     if (peer.error) setStatus(`PeerTube connection failed: ${peer.error}`, true);
+    if (azura.error) setStatus(`AzuraCast connection failed: ${azura.error}`, true);
     if (!peer.configured) app.querySelector('.mh-footnote').textContent += ' PeerTube discovery will activate when VITE_PEERTUBE_URL is configured for the deployed site.';
+    if (!azura.configured) app.querySelector('.mh-footnote').textContent += ' Self-hosted radio automation will activate after an AzuraCast URL and approved station-ID allow-list are configured.';
   }).catch(error => {
     draw([]);
     setStatus(`Catalogue connection failed: ${error.message}`, true);
