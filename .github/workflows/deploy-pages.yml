@@ -36,6 +36,8 @@ jobs:
         run: npm run check:infrastructure
       - name: Validate streaming deployment security
         run: npm run check:streaming
+      - name: Validate SRS Docker Compose configuration
+        run: docker compose -f deploy/srs/compose.yaml --profile fallback config --quiet
       - name: Validate media integrations and rights safeguards
         run: npm run check:media
       - name: Validate read-only media control room
