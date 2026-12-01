@@ -10,7 +10,7 @@ const [compose, config, docs, caddy, owncastCompose] = await Promise.all([
 ]);
 const checks = [
   ['SRS is optional and does not start in the default Compose profile', compose.includes('profiles: ["fallback"]')],
-  ['SRS uses the 6 major image tag', compose.includes('image: ossrs/srs:6')],
+  ['SRS uses the 6 major image tag', compose.includes('image: ossrs/srs:v6.0-r3')],
   ['RTMP defaults to loopback only', compose.includes('${SRS_RTMP_BIND:-127.0.0.1}:1936:1935/tcp')],
   ['SRS HLS origin is loopback-only', compose.includes('127.0.0.1:8081:8080/tcp')],
   ['SRS management API is loopback-only', compose.includes('127.0.0.1:1986:1985/tcp')],
