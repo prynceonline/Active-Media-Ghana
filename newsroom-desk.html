@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en-GH">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101410">
+<title>Newsroom Desk | MEDIA ACTIVE GHANA</title>
+<link rel="stylesheet" href="./src/newsroom-desk.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="./">M <span>MEDIA ACTIVE <small>GHANA / NEWSROOM</small></span></a><a href="./">BACK TO PUBLIC SITE ↗</a></header>
+<main>
+<section class="intro"><p class="eyebrow">STAFF WORKSPACE / EDITORIAL CONTROL</p><h1>The <em>newsroom desk.</em></h1><p>Review source-attributed leads, prepare original editorial copy, and publish only after an editor has checked the facts and source.</p></section>
+<section id="login-panel" class="panel">
+<h2>Staff sign in</h2><p>Only authorised MEDIA ACTIVE administrators and editors can access this desk.</p>
+<form id="login-form"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button type="submit">SIGN IN</button></form><p id="login-status" class="status" role="status"></p>
+</section>
+<section id="desk-panel" hidden>
+<div class="toolbar"><div><p class="eyebrow">EDITORIAL WORKFLOW</p><h2>News intake queue</h2><p id="staff-label"></p></div><button id="signout" class="secondary">SIGN OUT</button></div>
+<div class="stats"><article><strong id="lead-count">—</strong><span>Unreviewed leads</span></article><article><strong id="draft-count">—</strong><span>Editorial drafts</span></article><article><strong id="published-count">—</strong><span>Published stories</span></article></div>
+<div class="notice">Collected feeds are research leads, not verified articles. Do not copy a publisher's full article. Verify the facts, write original copy, retain attribution and link to the source. Publishing requires a separate editor action.</div>
+<div class="section-head"><h2>Incoming leads</h2><button id="refresh" class="secondary">REFRESH QUEUE</button></div><div id="leads" class="cards"><p class="muted">Loading…</p></div>
+<div class="section-head"><h2>Drafts & published stories</h2></div><div id="articles" class="cards"><p class="muted">Loading…</p></div>
+<p id="desk-status" class="status" role="status"></p>
+</section>
+</main><script type="module" src="./src/newsroom-desk.js"></script>
+</body></html>
