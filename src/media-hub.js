@@ -66,6 +66,42 @@ function cardMarkup(item) {
     </article>`;
 }
 
+// Official listening destinations discovered on the broadcasters' own live pages.
+// These links open the broadcaster's own player; they are NOT treated as in-app streams.
+const OFFICIAL_BROADCASTER_LINKS = [
+  { group: 'MULTIMEDIA GROUP', kind: 'RADIO', name: 'Joy FM', url: 'https://www.myjoyonline.com/media/joy-fm-live/' },
+  { group: 'MULTIMEDIA GROUP', kind: 'RADIO', name: 'Adom FM', url: 'https://www.myjoyonline.com/media/adom-fm-live/' },
+  { group: 'MULTIMEDIA GROUP', kind: 'RADIO', name: 'Hitz FM', url: 'https://www.myjoyonline.com/media/hitz-fm-live/' },
+  { group: 'MULTIMEDIA GROUP', kind: 'RADIO', name: 'Asempa FM', url: 'https://www.myjoyonline.com/media/asempa-fm-live/' },
+  { group: 'MULTIMEDIA GROUP', kind: 'RADIO', name: 'Luv FM', url: 'https://www.myjoyonline.com/media/luv-fm-live/' },
+  { group: 'MULTIMEDIA GROUP', kind: 'RADIO', name: 'Nhyira FM', url: 'https://www.myjoyonline.com/media/nhyira-fm-live/' },
+  { group: 'MULTIMEDIA GROUP', kind: 'TV', name: 'Joy News', url: 'https://www.myjoyonline.com/media/joy-news-live' },
+  { group: 'MULTIMEDIA GROUP', kind: 'TV', name: 'Adom TV', url: 'https://www.myjoyonline.com/media/adom-tv-live' },
+  { group: 'MEDIA GENERAL', kind: 'RADIO', name: '3FM', url: 'https://3news.com/live/3fm' },
+  { group: 'MEDIA GENERAL', kind: 'RADIO', name: 'Onua FM', url: 'https://3news.com/live/onua-fm/' },
+  { group: 'MEDIA GENERAL', kind: 'RADIO', name: 'Connect FM', url: 'https://3news.com/live/connect-fm' },
+  { group: 'MEDIA GENERAL', kind: 'RADIO', name: 'Akoma FM', url: 'https://3news.com/live/akoma-fm/' },
+  { group: 'MEDIA GENERAL', kind: 'TV', name: 'TV3', url: 'https://3news.com/live/tv3' },
+  { group: 'MEDIA GENERAL', kind: 'TV', name: '3News Live', url: 'https://3news.com/live' }
+];
+
+function renderOfficialDirectory() {
+  const links = OFFICIAL_BROADCASTER_LINKS.map(item => {
+    const url = safeURL(item.url);
+    if (!url) return '';
+    return `<a class="mh-official-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">
+      <span class="mh-official-link-meta">${escapeHTML(item.group)} · ${escapeHTML(item.kind)}</span>
+      <strong>${escapeHTML(item.name)}</strong>
+      <span class="mh-official-link-action">OPEN OFFICIAL PLAYER ↗</span>
+    </a>`;
+  }).join('');
+  return `<section class="mh-official-directory" aria-label="Official broadcaster listening links">
+    <div class="mh-catalogue-heading"><div><div class="eyebrow">BROADCASTER-OWNED DESTINATIONS</div><h3>Listen &amp; watch officially</h3></div><span>14 official destinations</span></div>
+    <p>Open the station on its broadcaster's own website. These links do not claim in-app playback or replace broadcaster rights.</p>
+    <div class="mh-official-grid">${links}</div>
+  </section>`;
+}
+
 export function initMediaHub(app) {
   const ticker = app.querySelector('.ticker');
   if (!ticker || app.querySelector('#media-hub')) return;
@@ -92,6 +128,7 @@ export function initMediaHub(app) {
         <p>Stations appear here only after a direct stream is tested, approved and configured. Select an approved item below to play inside this player.</p>
         <div id="mh-station-readiness-grid" class="mh-readiness-grid"><div class="mh-empty">Checking approved in-app streams…</div></div>
       </section>
+      ${renderOfficialDirectory()}
       <div class="mh-catalogue-heading"><div><div class="eyebrow">APPROVED CONTENT</div><h3>Explore the catalogue</h3></div>
         <input id="mh-search" type="search" placeholder="Search stations and videos" aria-label="Search media catalogue">
       </div>

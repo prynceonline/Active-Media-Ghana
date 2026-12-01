@@ -60,3 +60,16 @@
 @media(max-width:900px){.mh-section{padding:65px 6%}.mh-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mh-player-layout{grid-template-columns:1fr}.mh-player-help{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.mh-player-help .eyebrow,.mh-player-help h3{grid-column:1}.mh-player-help p,.mh-player-help ul{grid-column:2;grid-row:1/span 2}.mh-player-help .mh-small-note{grid-column:1/-1;grid-row:auto}}
 @media(max-width:600px){.mh-section{padding:54px 6%}.mh-heading{align-items:start;flex-direction:column}.mh-heading h2{font-size:38px}.mh-live-status{max-width:none}.mh-player-stage{min-height:190px}.mh-player-help{display:block;padding:18px}.mh-player-help p,.mh-player-help ul{margin-top:8px}.mh-catalogue-heading{align-items:stretch;flex-direction:column;margin-top:34px}.mh-catalogue-heading input{width:100%}.mh-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mh-card-art{height:105px}.mh-card-body{padding:10px}.mh-card-body h3{font-size:12px}.mh-card-body p{font-size:9px}.mh-filters{gap:6px}.mh-filters button{padding:8px 10px;font-size:9px}}
 @media(max-width:360px){.mh-grid{grid-template-columns:1fr}.mh-card-art{height:145px}}
+
+
+/* Official broadcaster destinations: separate from verified in-app streams. */
+.mh-official-directory{margin:34px 0 42px;padding:25px;background:#151712;border:1px solid #393a31}
+.mh-official-directory>p{max-width:760px;margin:0 0 18px;color:#aaa99f;font-size:11px;line-height:1.7}
+.mh-official-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mh-official-link{display:flex;min-width:0;min-height:112px;flex-direction:column;justify-content:space-between;gap:10px;padding:15px;background:#20221b;border:1px solid #414136;color:#f1eee5;text-decoration:none;transition:border-color .18s,transform .18s}
+.mh-official-link:hover,.mh-official-link:focus-visible{border-color:#d5ae68;transform:translateY(-2px);outline:none}
+.mh-official-link-meta{color:#bda16e;font-size:8px;letter-spacing:.12em}
+.mh-official-link strong{font:700 14px Manrope,sans-serif}
+.mh-official-link-action{color:#d5ae68;font-size:8px;letter-spacing:.1em}
+@media(max-width:900px){.mh-official-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.mh-official-directory{padding:16px}.mh-official-grid{grid-template-columns:1fr}.mh-official-link{min-height:88px}}
