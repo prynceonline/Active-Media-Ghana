@@ -78,3 +78,8 @@
 .mh-directory-action{margin-top:auto;padding-top:8px}
 @media(max-width:700px){.mh-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mh-candidate-directory{padding:17px}.mh-directory-controls input{max-width:none;width:100%;margin-left:0}}
 @media(max-width:390px){.mh-directory-grid{grid-template-columns:1fr}}
+
+.mh-directory-status{font-size:10px;font-weight:800;color:#42663c}
+.mh-directory-pending{font-size:10px;font-weight:800;color:#8a652c}
+.mh-directory-card-pending{background:#f8f8f3;border-style:dashed;cursor:default}
+.mh-directory-card-pending .mh-directory-status{color:#80622e}
