@@ -9,6 +9,10 @@ const checks = [
   ['AzuraCast status is shown without exposing station URLs', html.includes('radio_engine') && !html.includes('listen_url')],
   ['News and media approval safeguards are visible', html.includes('Published + editorial approval') && html.includes('Published + rights confirmed')],
   ['Health data is refreshed automatically', html.includes('setInterval(load,60000)')],
+  ['Launch readiness is shown separately from backend health', html.includes('id="launch-readiness"') && html.includes('data.launch_readiness')],
+  ['Launch blockers are rendered safely as escaped text', html.includes('blockerItems.map(item=>\'<li>\'+esc(item)')],
+  ['Control room distinguishes published news from unreviewed leads', html.includes('published_articles')],
+  ['Control room counts only rights-confirmed published catalogues', html.includes('approved_tv_channels') && html.includes('approved_radio_stations') && html.includes('approved_cinema_titles')],
   ['Mobile layout is included', html.includes('@media(max-width:820px)')],
   ['Public page is excluded from search indexing', html.includes('noindex,nofollow')],
   ['No write or mutation API is called', !/\.from\([^)]*\)\.(insert|update|upsert|delete)\s*\(/.test(html)]
