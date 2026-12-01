@@ -38,6 +38,15 @@ Internet publishing and streaming are not a substitute for any authorisation req
 
 The repository currently contains the application shell and initial project foundation. The media engines, live content, authentication integration and production deployment are separate implementation stages and must be tested before being marked operational.
 
+
+## Live launch-readiness monitoring
+
+The read-only [Control Room](./control-room.html) now distinguishes database availability from minimum launch readiness. Its server-side health endpoint separately counts published newsroom articles and only TV, radio and cinema records whose status is `published` and whose `rights_confirmed` flag is true. It reports the missing launch prerequisites without exposing station URLs, credentials or private records.
+
+**Live Supabase snapshot (1 December 2026):** the project database is active and reachable; the news network has 4 registered sources, 110 collected leads and 84 ingestion-run records. There are currently 0 Auth users, 0 staff profiles, 0 published articles and 0 rights-confirmed published TV, radio or cinema records. The 50 broadcaster candidates are still a discovery/review queue, not public stations. The first administrator must be bootstrapped using the guarded owner procedure in [STAFF-ACCESS-BOOTSTRAP.md](docs/STAFF-ACCESS-BOOTSTRAP.md).
+
+The health endpoint's HTTP/service status describes backend reachability. Its separate launch-readiness result describes staffing and approved-content prerequisites; neither result certifies that an external stream plays for every viewer or that a regulated broadcast licence has been obtained.
+
 **ACTIVE MEDIA GHANA.COM — Ghana's Media. One Connected Platform.**
 
 ## Implemented backend modules
@@ -91,7 +100,7 @@ A separate official-stack-based PeerTube v8.3.2 deployment package is available 
 
 ### Ghana broadcaster discovery and station approvals
 
-The staff desk includes a private broadcaster discovery directory backed by `media_station_candidates`. It tracks official broadcaster pages, NCA references, direct stream evidence, permission status and review history. The directory currently contains 40 pending candidates: eight initial Multimedia Group radio/TV entries, 14 Ashanti Region radio stations, 10 Bono Region stations and eight Bono East Region stations. The regional radio candidates are sourced from the NCA Q4 2025 authorised FM register; the NCA now advertises a Q2 2026 register that staff must use for current verification. All candidates remain pending verification with unknown rights; no direct stream URL or rebroadcast permission is assumed.
+The staff desk includes a private broadcaster discovery directory backed by `media_station_candidates`. It tracks official broadcaster pages, NCA references, direct stream evidence, permission status and review history. The live database currently contains 50 candidates across Ghana: 14 Ashanti Region radio stations, 10 Bono Region radio stations, eight Bono East Region radio stations, nine Ghana TV entries, six Greater Accra Region radio candidates, two additional Ashanti candidates under review and one Western Region candidate under review. Twelve candidates have passed a technical verification state, but **all 50 still have unknown rights and none is approved for public playback**. The regional radio candidates are sourced from the NCA Q4 2025 authorised FM register; the NCA now advertises a Q2 2026 register that staff must use for current verification. No direct stream URL or rebroadcast permission is assumed.
 
 Editors may promote a verified candidate with granted rights into the existing TV/radio approval queue. Promotion creates a pending record with `rights_confirmed = false`; it does not make the station public. Public visibility still requires the existing RLS conditions. See [broadcaster discovery and verification](docs/broadcaster-discovery.md), [initial directory migration](supabase/migrations/202611300001_media_station_candidates.sql) and [Ashanti cohort migration](supabase/migrations/202611300002_seed_ashanti_region_broadcaster_candidates.sql) and [Bono/Bono East cohort migration](supabase/migrations/202611300003_seed_bono_bono_east_broadcaster_candidates.sql).
 
