@@ -230,7 +230,7 @@ export function initMediaHub(app) {
       const allowed = new Set(AZURACAST_STATION_IDS);
       const records = payload.filter(entry => {
         const station = entry.station || {};
-        return allowed.has(String(station.id)) && station.is_online === true && !!safeURL(station.listen_url);
+        return allowed.has(String(station.id)) && entry.is_online !== false && !!safeURL(station.listen_url);
       }).map(entry => {
         const station = entry.station || {};
         const current = entry.now_playing?.song || {};
