@@ -32,7 +32,7 @@ function render(){
  <header class="header">
    <a class="brand" href="#" aria-label="MEDIA ACTIVE Ghana home"><span class="brand-icon">M</span><span>MEDIA <b>ACTIVE</b><small>GHANA</small></span></a>
    <nav class="desktop-nav" aria-label="Main navigation"><a href="#news">News</a><a href="#live">Watch & Listen</a><a href="#discover">Explore</a><a href="./ecosystem.html">Media Ecosystem</a><a href="#about">About</a></nav>
-   <div class="header-actions"><button class="search-open" aria-label="Open site search" aria-haspopup="dialog">⌕</button><a class="login" href="./ecosystem.html">PLATFORM STATUS</a><button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button></div>
+   <div class="header-actions"><button class="search-open" aria-label="Open site search" aria-haspopup="dialog">⌕</button><a class="login" href="./status.html">PLATFORM STATUS</a><button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button></div>
  </header>
  <main>
   <section class="hero hero-upgraded">
