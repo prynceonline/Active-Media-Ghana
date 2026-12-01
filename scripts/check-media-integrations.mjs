@@ -27,7 +27,7 @@ const checks = [
   ['Official broadcaster links open in a new tab without becoming player URLs', source.includes('target="_blank" rel="noopener noreferrer"') && source.includes('OFFICIAL_BROADCASTER_LINKS')],
   ['Fourteen broadcaster destinations are curated', (source.match(/group: '(?:MULTIMEDIA GROUP|MEDIA GENERAL)'/g) || []).length === 14],
   ['HLS manifest readiness is not labelled as playback', source.includes("STREAM READY — WAITING FOR PLAYBACK")],
-  ['Only the browser playing event sets the live-playing status', source.includes("media.addEventListener('playing', () => { stateEl.textContent = 'LIVE / PLAYING'; })")],
+  ['Only the browser playing event sets the live-playing status', source.includes("media.addEventListener('playing', () => { stateEl.textContent = 'LIVE / PLAYING'; updateRemote(); })")],
   ['Metadata alone never marks a stream as playing', !source.includes("addEventListener('loadedmetadata', () => { stateEl.textContent = 'PLAYING';")],
   ...runtimeVariables.map(name => [`Build workflow passes ${name}`, buildWorkflow.includes(`${name}: \${{ vars.${name} }}`)]),
   ...runtimeVariables.map(name => [`Pages deployment passes ${name}`, deployWorkflow.includes(`${name}: \${{ vars.${name} }}`)])
