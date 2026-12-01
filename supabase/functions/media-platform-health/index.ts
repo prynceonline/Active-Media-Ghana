@@ -9,7 +9,7 @@ const cors = {
   "x-content-type-options": "nosniff",
 };
 
-const tables = [
+const tables: Array<[string, string, string, Record<string, string>?]> = [
   ["news_sources", "media_news_sources", "id"],
   ["news_items", "media_news_items", "id"],
   ["station_candidates", "media_station_candidates", "id"],
@@ -18,6 +18,10 @@ const tables = [
   ["cinema_titles", "cinema_titles", "id"],
   ["live_streams", "live_streams", "id"],
   ["staff_profiles", "media_profiles", "user_id"],
+  ["published_articles", "news_articles", "id", { status: "eq.published" }],
+  ["approved_tv_channels", "tv_channels", "id", { status: "eq.published", rights_confirmed: "eq.true" }],
+  ["approved_radio_stations", "radio_stations", "id", { status: "eq.published", rights_confirmed: "eq.true" }],
+  ["approved_cinema_titles", "cinema_titles", "id", { status: "eq.published", rights_confirmed: "eq.true" }],
 ] as const;
 
 function response(payload: unknown, status = 200, head = false) {
@@ -80,9 +84,10 @@ Deno.serve(async (req: Request) => {
     return response({ status: "unavailable", reason: "server_configuration" }, 503, req.method === "HEAD");
   }
 
-  const checks = await Promise.all(tables.map(async ([module, table, key]) => {
+  const checks = await Promise.all(tables.map(async ([module, table, key, filters]) => {
     try {
-      const url = new URL(`/rest/v1/${table}?select=${key}`, supabaseUrl);
+      const query = new URLSearchParams({ select: key, ...(filters || {}) });
+      const url = new URL(`/rest/v1/${table}?${query.toString()}`, supabaseUrl);
       const result = await fetch(url, {
         method: "HEAD",
         headers: {
@@ -111,6 +116,24 @@ Deno.serve(async (req: Request) => {
   const healthy = checks.every((check) => check.status === "ok");
   const countFor = (name: string) => checks.find((check) => check.module === name)?.count ?? null;
   const radioEngine = await checkRadioEngine();
+
+  // Database reachability is not the same as launch readiness. Require an
+  // actual staff profile, published editorial content and at least one
+  // published, rights-confirmed media catalogue record.
+  const readinessChecks = {
+    staff_accounts: countFor("staff_profiles") !== null && countFor("staff_profiles")! > 0,
+    published_news: countFor("published_articles") !== null && countFor("published_articles")! > 0,
+    approved_tv: countFor("approved_tv_channels") !== null && countFor("approved_tv_channels")! > 0,
+    approved_radio: countFor("approved_radio_stations") !== null && countFor("approved_radio_stations")! > 0,
+    approved_cinema: countFor("approved_cinema_titles") !== null && countFor("approved_cinema_titles")! > 0,
+  };
+  const hasApprovedMedia = readinessChecks.approved_tv || readinessChecks.approved_radio || readinessChecks.approved_cinema;
+  const blockers: string[] = [];
+  if (!readinessChecks.staff_accounts) blockers.push("Bootstrap the first administrator and staff profile.");
+  if (!readinessChecks.published_news) blockers.push("Publish the first editor-approved news article.");
+  if (!hasApprovedMedia) blockers.push("Approve at least one published, rights-confirmed TV, radio or cinema record.");
+  const launchReady = blockers.length === 0;
+
   const payload = {
     service: "MEDIA ACTIVE GHANA",
     status: healthy ? "healthy" : "degraded",
@@ -123,7 +146,14 @@ Deno.serve(async (req: Request) => {
       tv_catalogue: countFor("tv_channels") !== null && countFor("tv_channels")! > 0,
       radio_catalogue: countFor("radio_stations") !== null && countFor("radio_stations")! > 0,
       cinema_catalogue: countFor("cinema_titles") !== null && countFor("cinema_titles")! > 0,
-      staff_accounts: countFor("staff_profiles") !== null && countFor("staff_profiles")! > 0,
+      staff_accounts: readinessChecks.staff_accounts,
+    },
+    launch_readiness: {
+      status: launchReady ? "ready" : "not_ready",
+      ready: launchReady,
+      blockers,
+      checks: readinessChecks,
+      note: "Approved catalogue records do not prove stream playback; test playback separately.",
     },
     modules: checks,
   };
