@@ -22,7 +22,7 @@ const tables: Array<[string, string, string, Record<string, string>?]> = [
   ["approved_tv_channels", "tv_channels", "id", { status: "eq.published", rights_confirmed: "eq.true" }],
   ["approved_radio_stations", "radio_stations", "id", { status: "eq.published", rights_confirmed: "eq.true" }],
   ["approved_cinema_titles", "cinema_titles", "id", { status: "eq.published", rights_confirmed: "eq.true" }],
-] as const;
+];
 
 function response(payload: unknown, status = 200, head = false) {
   return new Response(head ? null : JSON.stringify(payload), { status, headers: cors });
