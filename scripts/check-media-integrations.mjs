@@ -9,6 +9,8 @@ const checks = [
   ['AzuraCast integration does not send credentials', /credentials:\s*'omit'/.test(source)],
   ['PeerTube catalogue is limited to local videos', /isLocal=true/.test(source)],
   ['Supabase catalogue enforces published and rights-confirmed records', /eq\('status', 'published'\)\.eq\('rights_confirmed', true\)/.test(source)],
+  ['Live streams require rights confirmation', /eq\('status', 'live'\)\.eq\('rights_confirmed', true\)/.test(source)],
+  ['PeerTube requires an explicit rights-approved video allow-list', /PEERTUBE_APPROVED_VIDEO_IDS\.has\(String\(video\.uuid\)\)/.test(source)],
   ['HLS playback is managed with Hls.js', /new Hls\(/.test(source)]
 ];
 let failed = false;
