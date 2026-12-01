@@ -4,8 +4,8 @@ const type = response.headers.get('content-type') || '';
 const body = await response.text();
 const checks = [
   ['HTTP 200', response.status === 200],
-  ['HTML content type', /text\\/html/i.test(type)],
-  ['HTML document doctype', /^\\s*<!doctype html>/i.test(body)],
+  ['HTML content type', /text\/html/i.test(type)],
+  ['HTML document doctype', /^\s*<!doctype html>/i.test(body)],
   ['MEDIA ACTIVE GHANA title', /<title>MEDIA ACTIVE GHANA/i.test(body)],
   ['mobile viewport metadata', /name="viewport"/i.test(body)],
   ['newsroom section present', /id="news"/i.test(body)],
@@ -15,8 +15,8 @@ const checks = [
 ];
 let failed = false;
 for (const [label, pass] of checks) {
-  process.stdout.write(`${pass ? 'PASS' : 'FAIL'} ${label}\\n`);
+  process.stdout.write(`${pass ? 'PASS' : 'FAIL'} ${label}\n`);
   if (!pass) failed = true;
 }
-process.stdout.write(`HTTP ${response.status} | ${type} | ${body.length} bytes\\n`);
+process.stdout.write(`HTTP ${response.status} | ${type} | ${body.length} bytes\n`);
 if (!response.ok || failed) process.exitCode = 1;
