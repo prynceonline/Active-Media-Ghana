@@ -62,3 +62,19 @@
   .hero-upgraded .hero-buttons { align-items: stretch; flex-direction: column; }
   .hero-upgraded .hero-buttons .btn { justify-content: space-between; }
 }
+
+/* Verified Ghana broadcaster directory */
+.mh-candidate-directory{margin:34px 0;padding:24px;border:1px solid #dce2d7;border-radius:12px;background:#f6f8f2}
+.mh-candidate-directory>p{max-width:760px;color:#667064;line-height:1.6;font-size:13px}
+.mh-directory-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.mh-directory-controls button{border:1px solid #d5dccf;background:#fff;color:#30382d;border-radius:999px;padding:10px 15px;min-height:40px}
+.mh-directory-controls button.active{background:#111710;color:#d5f43d;border-color:#111710}
+.mh-directory-controls input{margin-left:auto;max-width:280px;min-height:42px;border:1px solid #d5dccf;border-radius:8px;padding:10px 12px}
+.mh-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mh-directory-card{min-width:0;display:flex;flex-direction:column;gap:8px;padding:16px;background:#fff;border:1px solid #e1e6dc;border-radius:9px;text-decoration:none;color:#171a16}
+.mh-directory-card strong{font-size:16px}
+.mh-directory-card small{font-size:11px;line-height:1.5;color:#6c7568}
+.mh-directory-meta,.mh-directory-action{font-size:9px;font-weight:900;letter-spacing:.12em;color:#55704c}
+.mh-directory-action{margin-top:auto;padding-top:8px}
+@media(max-width:700px){.mh-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mh-candidate-directory{padding:17px}.mh-directory-controls input{max-width:none;width:100%;margin-left:0}}
+@media(max-width:390px){.mh-directory-grid{grid-template-columns:1fr}}
