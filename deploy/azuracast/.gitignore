@@ -1,0 +1,7 @@
+docker.sh
+.env
+azuracast.env
+docker-compose.yml
+docker-compose.override.yml
+stations/
+backups/
