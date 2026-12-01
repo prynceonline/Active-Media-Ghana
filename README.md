@@ -138,3 +138,10 @@ The first-time staff access procedure is documented at [docs/STAFF-ACCESS-BOOTST
 ## Independent newsroom approval
 
 The newsroom database now records `approved_by` and `approved_at` for published stories. An article must be submitted to review before publication, and the approving administrator must be a different user from the recorded author. Database triggers enforce this even if a client bypasses the staff desk. Administrator corrections to already-published stories retain their published status and original approval record; editors cannot publish, archive, or edit published articles. The newsroom validation script checks these safeguards. A real authorised editor/admin session is still required for end-to-end user acceptance testing.
+
+
+### Isolated SRS streaming fallback
+
+An optional SRS 6 RTMP-to-HLS fallback package is available at [deploy/srs](deploy/srs/README.md). It is isolated from Owncast, uses a Compose profile so it does not start by default, binds RTMP/HLS/API to loopback by default, and persists HLS output in a named volume. External RTMP publishing requires an explicit source-IP firewall allow-list before changing the bind address. The SRS HTTP API must never be exposed publicly. Static streaming-deployment security checks run in both GitHub build and Pages workflows. The package is source configuration only; no persistent Docker host is currently available, so SRS is not running or publicly playable.
+
+Owncast's Caddy proxy now adds HSTS, MIME-sniffing protection, a strict referrer policy and a restrictive permissions policy while retaining the existing Owncast service and route.
