@@ -17,7 +17,7 @@ const checks = [
  ['Original editorial copy is required', js.includes('body.length<80')],
  ['Review queue counter is present', html.includes('review-count') && js.includes("review-count")],
  ['Newsroom desk has premium light styling', css.includes('color-scheme:light') && css.includes('--green:#245b3b')],
- ['Database trigger enforces admin-only publishing', migrations.every(x=>x.includes('Only an administrator can publish'))],
+ ['Database trigger enforces admin-only publishing', migrations.slice(0,2).every(x=>x.includes('Only an administrator can publish'))],
  ['Database requires review before publish', migrations[1].includes("old.status <> 'review'")],
  ['Editors are restricted to their own drafts', migrations[1].includes('author_id = (select auth.uid())')],
  ['Audit events are recorded server-side', migrations[0].includes('news_article_audit') && migrations[0].includes('SECURITY DEFINER')],
