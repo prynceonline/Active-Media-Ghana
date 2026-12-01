@@ -87,13 +87,10 @@ export function initMediaHub(app) {
         </div>
         <aside class="mh-player-help"><span class="eyebrow">BUILT FOR GHANA</span><h3>Watch and listen with fewer steps.</h3><p>Mobile-friendly controls, native browser playback and HLS support where the browser allows it.</p><ul><li>Live video and HLS streams</li><li>Radio and audio streams</li><li>PeerTube video library</li><li>Rights-approved catalogue only</li></ul><p class="mh-small-note">Playback depends on a valid broadcaster URL, HTTPS and stream CORS settings.</p></aside>
       </div>
-      <section class="mh-official-directory" aria-labelledby="mh-official-title">
-        <div class="mh-catalogue-heading">
-          <div><div class="eyebrow">BROADCASTER DIRECT LINKS</div><h3 id="mh-official-title">Ghana stations</h3></div>
-          <span class="mh-directory-count" id="mh-directory-count">Checking official listings…</span>
-        </div>
-        <p class="mh-directory-note">Open a station on its broadcaster’s own website. These links do not copy, host or rebroadcast the station’s signal.</p>
-        <div class="mh-directory-grid" id="mh-directory-grid"><div class="mh-empty">Loading verified official destinations…</div></div>
+      <section class="mh-station-readiness" aria-label="Station playback readiness">
+        <div class="mh-catalogue-heading"><div><div class="eyebrow">IN-APP PLAYBACK ONLY</div><h3>Ghana live stations</h3></div><span id="mh-station-readiness">Checking live station readiness…</span></div>
+        <p>Stations appear here only after a direct stream is tested, approved and configured. Select an approved item below to play inside this player.</p>
+        <div id="mh-station-readiness-grid" class="mh-readiness-grid"><div class="mh-empty">Checking approved in-app streams…</div></div>
       </section>
       <div class="mh-catalogue-heading"><div><div class="eyebrow">APPROVED CONTENT</div><h3>Explore the catalogue</h3></div>
         <input id="mh-search" type="search" placeholder="Search stations and videos" aria-label="Search media catalogue">
@@ -127,7 +124,8 @@ export function initMediaHub(app) {
   };
   const showPlayerError = message => {
     stateEl.textContent = 'PLAYBACK ISSUE';
-    stage.innerHTML = `<div class="mh-player-placeholder"><span class="mh-error-mark">!</span><b>Unable to play this stream</b><small>${escapeHTML(message)}</small></div>`;
+    stage.innerHTML = `<div class="mh-player-placeholder"><span class="mh-error-mark">!</span><b>Stream interrupted</b><small>${escapeHTML(message)}</small><button class="mh-retry" type="button">RETRY STREAM</button></div>`;
+    stage.querySelector('.mh-retry')?.addEventListener('click', () => currentMedia && play(currentMedia));
   };
 
   async function play(item) {
@@ -163,7 +161,7 @@ export function initMediaHub(app) {
 
     const isHls = mediaKind(url, item.kind) === 'hls';
     if (isHls && Hls.isSupported()) {
-      hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
+      hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30, maxBufferLength: 20, manifestLoadingMaxRetry: 4, levelLoadingMaxRetry: 4, fragLoadingMaxRetry: 4 });
       hlsInstance.loadSource(url);
       hlsInstance.attachMedia(media);
       hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
@@ -171,16 +169,28 @@ export function initMediaHub(app) {
         media.play().catch(() => { stateEl.textContent = 'PRESS PLAY'; });
       });
       hlsInstance.on(Hls.Events.ERROR, (_event, data) => {
-        if (data.fatal) showPlayerError(data.type === Hls.ErrorTypes.NETWORK_ERROR
-          ? 'Network or stream URL error. Check that the broadcaster is online and permits browser playback.'
-          : 'The browser could not decode this stream.');
+        if (data.fatal && data.type === Hls.ErrorTypes.NETWORK_ERROR) hlsInstance?.startLoad();
+        else if (data.fatal && data.type === Hls.ErrorTypes.MEDIA_ERROR) hlsInstance?.recoverMediaError();
+        else if (data.fatal) showPlayerError('This stream is unavailable or uses a format the player cannot decode.');
       });
     } else {
       media.src = url;
       media.addEventListener('loadedmetadata', () => { stateEl.textContent = 'PLAYING'; }, { once: true });
-      media.addEventListener('error', () => showPlayerError('The media URL may be offline, blocked by CORS, or in an unsupported format.'), { once: true });
+      media.addEventListener('waiting', () => { stateEl.textContent = 'BUFFERING'; });
+      media.addEventListener('playing', () => { stateEl.textContent = 'LIVE / PLAYING'; });
+      media.addEventListener('stalled', () => { stateEl.textContent = 'CONNECTION INTERRUPTED'; });
+      media.addEventListener('error', () => showPlayerError('Stream unavailable. It may be offline, blocked by CORS, or unsupported.'), { once: true });
       media.play().then(() => { stateEl.textContent = 'PLAYING'; }).catch(() => { stateEl.textContent = 'PRESS PLAY'; });
     }
+  }
+
+  function renderReadiness() {
+    const host = app.querySelector('#mh-station-readiness-grid');
+    const count = app.querySelector('#mh-station-readiness');
+    const stations = catalogue.filter(item => item.kind === 'tv' || item.kind === 'radio');
+    count.textContent = stations.length ? `${stations.length} approved in-app station stream(s)` : 'No verified in-app streams activated yet';
+    host.innerHTML = stations.length ? stations.map(item => `<button class="mh-ready-station" type="button" data-ready-play="${escapeHTML(item.id)}"><span class="mh-ready-kind">${escapeHTML(item.kindLabel)}</span><strong>${escapeHTML(item.title)}</strong><small>PLAY INSIDE MEDIA GHANA ▶</small></button>`).join('') : '<div class="mh-empty">No direct streams have passed playback and rights checks yet. Stations will be activated here after verification—no external links.</div>';
+    host.querySelectorAll('[data-ready-play]').forEach(button => button.addEventListener('click', () => play(catalogue.find(item => item.id === button.dataset.readyPlay))));
   }
 
   async function loadDatabase() {
@@ -217,32 +227,6 @@ export function initMediaHub(app) {
     catalogue.push(...records);
     const failed = results.filter(result => result.error);
     return { records, failed };
-  }
-
-  async function loadOfficialDirectory() {
-    const { data, error } = await supabase.rpc('get_public_station_directory');
-    if (error) throw error;
-    const entries = (data || []).map(row => ({
-      ...row,
-      official_listen_url: safeURL(row.official_listen_url)
-    })).filter(row => row.station_name && row.official_listen_url);
-    const directory = app.querySelector('#mh-directory-grid');
-    const count = app.querySelector('#mh-directory-count');
-    count.textContent = `${entries.length} verified official destinations`;
-    if (!entries.length) {
-      directory.innerHTML = '<div class="mh-empty">No official station destinations have passed verification yet.</div>';
-      return;
-    }
-    directory.innerHTML = entries.map(row => {
-      const type = row.media_type === 'tv' ? 'TELEVISION' : 'RADIO';
-      const details = [row.frequency, row.region].filter(Boolean).map(escapeHTML).join(' · ');
-      return `<article class="mh-directory-card">
-        <div class="mh-directory-meta"><span>${type}</span><span class="mh-directory-verified">OFFICIAL LINK VERIFIED</span></div>
-        <h4>${escapeHTML(row.station_name)}</h4>
-        <p>${escapeHTML(row.broadcaster_group || 'Ghana broadcaster')}${details ? ` · ${details}` : ''}</p>
-        <a href="${escapeHTML(row.official_listen_url)}" target="_blank" rel="noopener noreferrer">Open official player <span aria-hidden="true">↗</span></a>
-      </article>`;
-    }).join('');
   }
 
   async function loadAzuraCast() {
@@ -338,14 +322,6 @@ export function initMediaHub(app) {
     filter();
   }));
   app.querySelector('#mh-search').addEventListener('input', filter);
-
-  loadOfficialDirectory().catch(error => {
-    const directory = app.querySelector('#mh-directory-grid');
-    const count = app.querySelector('#mh-directory-count');
-    count.textContent = 'Directory temporarily unavailable';
-    directory.innerHTML = '<div class="mh-empty">Official station links could not be loaded. Please try again later.</div>';
-    console.error('MEDIA GHANA official station directory:', error);
-  });
 
   Promise.all([loadDatabase(), loadPeerTube(), loadAzuraCast()]).then(([db, peer, azura]) => {
     const count = catalogue.length;
