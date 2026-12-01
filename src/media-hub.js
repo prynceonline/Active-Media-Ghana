@@ -152,18 +152,24 @@ export function initMediaHub(app) {
   async function loadBroadcasterDirectory() {
     const {data,error}=await supabase.from('media_station_candidates')
       .select('id,media_type,station_name,broadcaster_group,region,frequency,official_listen_url,verification_status,rights_status,candidate_status')
-      .eq('verification_status','verified')
-      .in('candidate_status',['reviewing','ready_to_promote','promoted'])
-      .not('official_listen_url','is',null)
+      .not('candidate_status','eq','rejected')
       .order('station_name',{ascending:true})
-      .limit(100);
+      .limit(150);
     if(error) throw error;
-    directoryItems=(data||[]).filter(item=>item.rights_status!=='denied'&&item.rights_status!=='restricted'&&safeURL(item.official_listen_url));
-    directoryCount.textContent=`${directoryItems.length} verified official listings`;
+    directoryItems=(data||[]).filter(item=>item.rights_status!=='denied'&&item.rights_status!=='restricted');
+    const verified=directoryItems.filter(item=>item.verification_status==='verified').length;
+    directoryCount.textContent=`${directoryItems.length} listed · ${verified} identities verified`;
     const drawDirectory=()=>{
       const q=app.querySelector('#mh-directory-search').value.trim().toLowerCase();
       const rows=directoryItems.filter(item=>(directoryFilter==='all'||item.media_type===directoryFilter)&&[`${item.station_name} ${item.broadcaster_group||''} ${item.region||''} ${item.frequency||''}`].join(' ').toLowerCase().includes(q));
-      directoryHost.innerHTML=rows.length?rows.map(item=>`<a class="mh-directory-card" href="${escapeHTML(safeURL(item.official_listen_url))}" target="_blank" rel="noopener noreferrer"><span class="mh-directory-meta">${escapeHTML(item.media_type.toUpperCase())} · ${escapeHTML(item.region||'GHANA')}</span><strong>${escapeHTML(item.station_name)}</strong><small>${escapeHTML(item.broadcaster_group||'Independent broadcaster')} · ${escapeHTML(item.frequency||'Official online station')}</small><span class="mh-directory-action">OPEN OFFICIAL LISTENING PAGE ↗</span></a>`).join(''):'<div class="mh-empty">No matching verified stations in this category yet.</div>';
+      directoryHost.innerHTML=rows.length?rows.map(item=>{
+        const url=safeURL(item.official_listen_url);
+        const verified=item.verification_status==='verified';
+        const status=verified?'Station identity verified':'Under research';
+        const details=`${item.broadcaster_group||'Broadcaster not yet confirmed'} · ${item.frequency||'Frequency not recorded'}`;
+        const card=`<span class="mh-directory-meta">${escapeHTML(item.media_type.toUpperCase())} · ${escapeHTML(item.region||'GHANA')}</span><strong>${escapeHTML(item.station_name)}</strong><small>${escapeHTML(details)}</small><span class="mh-directory-status">${status}</span>${url?'<span class="mh-directory-action">OPEN OFFICIAL LISTENING PAGE ↗</span>':'<span class="mh-directory-pending">Official listening link not yet confirmed</span>'}`;
+        return url?`<a class="mh-directory-card" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${card}</a>`:`<div class="mh-directory-card mh-directory-card-pending">${card}</div>`;
+      }).join(''):'<div class="mh-empty">No matching stations in this category yet.</div>';
     };
     app.querySelectorAll('[data-directory-filter]').forEach(button=>button.addEventListener('click',()=>{
       app.querySelectorAll('[data-directory-filter]').forEach(b=>b.classList.remove('active'));
@@ -174,7 +180,7 @@ export function initMediaHub(app) {
   }
   loadBroadcasterDirectory().catch(error=>{
     directoryCount.textContent='Directory temporarily unavailable';
-    directoryHost.innerHTML='<div class="mh-empty">The verified broadcaster directory could not be loaded. Try again later.</div>';
+    directoryHost.innerHTML='<div class="mh-empty">The broadcaster directory could not be loaded. Try again later.</div>';
     console.error('MEDIA GHANA broadcaster directory:',error);
   });
 
