@@ -23,6 +23,7 @@ const checks = [
   ['PeerTube requires an explicit rights-approved video allow-list', source.includes('PEERTUBE_APPROVED_VIDEO_IDS.has(String(video.uuid))')],
   ['HLS playback is managed with Hls.js', source.includes('new Hls(')],
   ['Official broadcaster directory is visibly separate from the in-app catalogue', source.includes('renderOfficialDirectory()') && source.includes('BROADCASTER-OWNED DESTINATIONS')],
+  ['Official broadcaster destinations appear before the player on the public page', source.indexOf('\${renderOfficialDirectory()}') < source.indexOf('<div class="mh-player-layout">')],
   ['Official broadcaster links open in a new tab without becoming player URLs', source.includes('target="_blank" rel="noopener noreferrer"') && source.includes('OFFICIAL_BROADCASTER_LINKS')],
   ['Fourteen broadcaster destinations are curated', (source.match(/group: '(?:MULTIMEDIA GROUP|MEDIA GENERAL)'/g) || []).length === 14],
   ['HLS manifest readiness is not labelled as playback', source.includes("STREAM READY — WAITING FOR PLAYBACK")],
