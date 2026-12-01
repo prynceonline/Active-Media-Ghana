@@ -26,6 +26,8 @@ jobs:
           node-version: '22'
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Audit dependency vulnerabilities
+        run: npm audit --audit-level=high
       - name: Validate Wix staff desk module
         run: npm run check:desk
       - name: Validate infrastructure and supply-chain safeguards
