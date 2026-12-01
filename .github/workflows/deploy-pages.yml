@@ -32,6 +32,9 @@ jobs:
         run: npm run build
         env:
           VITE_PEERTUBE_URL: ${{ vars.VITE_PEERTUBE_URL }}
+          VITE_PEERTUBE_VIDEO_IDS: ${{ vars.VITE_PEERTUBE_VIDEO_IDS }}
+          VITE_AZURACAST_URL: ${{ vars.VITE_AZURACAST_URL }}
+          VITE_AZURACAST_STATION_IDS: ${{ vars.VITE_AZURACAST_STATION_IDS }}
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
