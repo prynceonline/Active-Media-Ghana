@@ -87,6 +87,10 @@ Review Owncast release notes before changing the pinned version. Test upgrades a
 - [ ] Owncast port 8080 is not publicly reachable.
 - [ ] Data survives a container restart and a backup has been tested.
 
+## Reverse-proxy security headers
+
+The included Caddy site adds HSTS, `X-Content-Type-Options: nosniff`, a strict referrer policy and a permissions policy disabling camera, microphone and geolocation access. HSTS is enabled only for the configured hostname; do not add `includeSubDomains` unless every subdomain is HTTPS-ready.
+
 ## Current status
 
 **Source configuration committed; production deployment not yet performed.** A server, DNS hostname and firewall access are required to run the service. Do not describe Owncast as live until the go-live checks above pass.
