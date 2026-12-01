@@ -44,7 +44,7 @@ function renderArticles(){
  $('#articles').innerHTML=articles.length?articles.map(a=>{
   const locked=role==='editor'&&a.status==='published';
   const disabled=locked?'disabled':'';
-  const saveLabel=a.status==='review'?'SAVE REVIEW COPY':'SAVE DRAFT';
+  const saveLabel=a.status==='published'?'SAVE PUBLISHED CHANGES':a.status==='review'?'SAVE REVIEW COPY':'SAVE DRAFT';
   const submitButton=a.status==='draft'?'<button data-submit-review="'+a.id+'">SUBMIT FOR EDITORIAL REVIEW</button>':'';
   const publishButton=role==='admin'&&a.status==='review'?'<button data-publish="'+a.id+'">APPROVE & PUBLISH</button>':'';
   return `<article class="article"><div class="meta">${esc(a.status)} · ${esc(date(a.created_at))}</div><h3>${esc(a.headline)}</h3><p>${esc(a.summary)}</p><div class="editor"><label>Headline<input data-headline="${a.id}" value="${esc(a.headline)}" maxlength="220" ${disabled}></label><label>Summary<textarea data-summary="${a.id}" maxlength="1200" ${disabled}>${esc(a.summary)}</textarea></label><label>Original editorial article body<textarea data-body="${a.id}" maxlength="20000" placeholder="Write your own verified report. Do not paste the source publisher's full article." ${disabled}>${esc(a.body)}</textarea></label><div class="row"><label>Source name<input data-source-name="${a.id}" value="${esc(a.source_name)}" ${disabled}></label><label>Source URL<input data-source-url="${a.id}" type="url" value="${esc(a.source_url)}" ${disabled}></label></div><div class="actions">${locked?'':`<button data-save="${a.id}" class="secondary">${saveLabel}</button>`}${submitButton}${publishButton}</div>${locked?'<p class="muted">Published story · editor view only. Administrator access is required for changes.</p>':''}</div></article>`;
@@ -61,7 +61,7 @@ async function saveArticle(id,action='save'){
  if(action==='publish'&&role!=='admin'){say('Only an administrator can approve and publish a story.');return}
  if(action==='publish'&&!confirm('Confirm that you have checked the facts, attribution, source link, originality and editorial standards. Publish this story publicly?'))return;
  const existing=articles.find(a=>a.id===id);
- const status=action==='publish'?'published':action==='review'?'review':existing?.status==='review'?'review':'draft';
+ const status=action==='publish'?'published':action==='review'?'review':existing?.status==='review'?'review':existing?.status==='published'&&role==='admin'?'published':'draft';
  const payload={headline,summary,body,source_name:sourceName||'MEDIA ACTIVE GHANA',source_url:parsed.href,status,published_at:status==='published'?new Date().toISOString():null,updated_at:new Date().toISOString()};
  const {error}=await db.from('news_articles').update(payload).eq('id',id);
  if(error){say('Save failed: '+error.message);return}
