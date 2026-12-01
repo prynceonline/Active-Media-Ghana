@@ -30,6 +30,8 @@ jobs:
         run: npm run check:desk
       - name: Validate media integrations
         run: npm run check:media
+      - name: Validate read-only media control room
+        run: npm run check:control-room
       - name: Build application
         run: npm run build
         env:
