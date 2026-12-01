@@ -25,10 +25,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-      - name: Install locked dependencies
-        run: npm ci
+      - name: Install dependencies
+        run: npm install
       - name: Validate secure staff desk
         run: npm run check:desk
+      - name: Validate media integrations
+        run: npm run check:media
       - name: Build production site
         run: npm run build
