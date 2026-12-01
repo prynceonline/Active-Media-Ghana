@@ -52,7 +52,7 @@ function render(){
   <div class="ticker ticker-upgraded"><span class="ticker-label"><img src="${import.meta.env.BASE_URL}media/ghana-flag.svg" alt=""> THE GHANA DESK</span><div><span>NEWS & CURRENT AFFAIRS</span><b>✦</b><span>SPORTS & CULTURE</span><b>✦</b><span>RADIO & LIVE TV</span><b>✦</b><span>FILM & ENTERTAINMENT</span></div></div>
 
   <section class="section news-section" id="news">
-   <div class="section-heading"><div><div class="eyebrow">THE NEWSROOM</div><h2>Ghana in the <em>headlines.</em></h2><p>Stories published by the newsroom after editorial review. Every headline links back to its source when provided.</p></div><a class="text-link" href="./ecosystem.html">OPEN NEWSROOM STATUS <span>↗</span></a></div>
+   <div class="section-heading"><div><div class="eyebrow">THE NEWSROOM</div><h2>Ghana in the <em>headlines.</em></h2><p>Stories published by the newsroom after editorial review. Every headline links back to its source when provided.</p></div><a class="text-link" href="./newsroom-desk.html">NEWSROOM STAFF DESK <span>↗</span></a></div>
    <div class="news-grid" id="news-grid"><div class="mh-empty">Loading verified newsroom stories…</div></div>
   </section>
 
