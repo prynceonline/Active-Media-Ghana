@@ -22,6 +22,9 @@ const checks = [
   ['Live streams retain live status while requiring rights confirmation', source.includes('spec.liveOnly ? row.rights_confirmed === true : approved(row)')],
   ['PeerTube requires an explicit rights-approved video allow-list', source.includes('PEERTUBE_APPROVED_VIDEO_IDS.has(String(video.uuid))')],
   ['HLS playback is managed with Hls.js', source.includes('new Hls(')],
+  ['HLS manifest readiness is not labelled as playback', source.includes("STREAM READY — WAITING FOR PLAYBACK")],
+  ['Only the browser playing event sets the live-playing status', source.includes("media.addEventListener('playing', () => { stateEl.textContent = 'LIVE / PLAYING'; })")],
+  ['Metadata alone never marks a stream as playing', !source.includes("addEventListener('loadedmetadata', () => { stateEl.textContent = 'PLAYING';")],
   ...runtimeVariables.map(name => [`Build workflow passes ${name}`, buildWorkflow.includes(`${name}: \${{ vars.${name} }}`)]),
   ...runtimeVariables.map(name => [`Pages deployment passes ${name}`, deployWorkflow.includes(`${name}: \${{ vars.${name} }}`)])
 ];
