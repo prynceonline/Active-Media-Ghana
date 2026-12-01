@@ -108,3 +108,8 @@ The public application now includes a single responsive player and catalogue mod
 Set `VITE_PEERTUBE_URL` to the deployed PeerTube instance URL and `VITE_PEERTUBE_VIDEO_IDS` to a comma-separated allow-list of video UUIDs that have been reviewed and rights-approved. The video library remains disabled when the allow-list is empty; local uploads alone are not treated as proof of publication rights. The PeerTube service must permit the site's origin to access its API and thumbnails. HLS sources must be reachable over HTTPS and permit cross-origin segment requests. The player is implemented, but no catalogue items or broadcast streams are invented: real playback requires approved database records and working source URLs.
 
 The browser build and deployment workflows compile this module. Successful compilation does not by itself prove that external broadcasters, PeerTube, Supabase public-read policies or live playback are operational.
+
+
+### Secure first administrator bootstrap
+
+The first-time staff access procedure is documented at [docs/STAFF-ACCESS-BOOTSTRAP.md](docs/STAFF-ACCESS-BOOTSTRAP.md). The current Supabase project has no Auth users or staff profiles, so an owner must invite the real administrator account and perform the one-time guarded role bootstrap before the protected Staff Desk can be used. RLS and role checks must remain enabled; do not expose service credentials or create public staff access.
