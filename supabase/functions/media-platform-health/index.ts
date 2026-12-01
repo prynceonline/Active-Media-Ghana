@@ -24,6 +24,50 @@ function response(payload: unknown, status = 200, head = false) {
   return new Response(head ? null : JSON.stringify(payload), { status, headers: cors });
 }
 
+
+  // Optional AzuraCast monitor: expose aggregate status only, never station URLs,
+  // names, credentials, or API payloads. Configure server-side secrets:
+  // AZURACAST_BASE_URL (HTTPS) and AZURACAST_STATION_IDS (comma-separated IDs).
+  async function checkRadioEngine() {
+    const baseValue = Deno.env.get("AZURACAST_BASE_URL") || "";
+    const ids = (Deno.env.get("AZURACAST_STATION_IDS") || "")
+      .split(",").map((value) => value.trim()).filter(Boolean);
+    if (!baseValue || ids.length === 0) {
+      return { status: "not_configured", configured: false, approved_station_count: ids.length, online_station_count: 0 };
+    }
+    let base: URL;
+    try {
+      base = new URL(baseValue);
+      if (base.protocol !== "https:" || base.username || base.password) throw new Error("invalid");
+    } catch {
+      return { status: "configuration_error", configured: true, approved_station_count: ids.length, online_station_count: 0 };
+    }
+    try {
+      const result = await fetch(new URL("/api/nowplaying", base), {
+        headers: { accept: "application/json" },
+        credentials: "omit",
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!result.ok) throw new Error("upstream");
+      const payload = await result.json();
+      if (!Array.isArray(payload)) throw new Error("shape");
+      const allow = new Set(ids);
+      const online = payload.filter((entry) => {
+        const stationId = entry?.station?.id;
+        return stationId !== undefined && allow.has(String(stationId)) && entry?.is_online === true &&
+          typeof entry?.station?.listen_url === "string";
+      }).length;
+      return {
+        status: online > 0 ? "online" : "reachable_no_approved_station_online",
+        configured: true,
+        approved_station_count: ids.length,
+        online_station_count: online,
+      };
+    } catch {
+      return { status: "unreachable", configured: true, approved_station_count: ids.length, online_station_count: 0 };
+    }
+  }
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -66,11 +110,13 @@ Deno.serve(async (req: Request) => {
 
   const healthy = checks.every((check) => check.status === "ok");
   const countFor = (name: string) => checks.find((check) => check.module === name)?.count ?? null;
+  const radioEngine = await checkRadioEngine();
   const payload = {
     service: "MEDIA ACTIVE GHANA",
     status: healthy ? "healthy" : "degraded",
     checked_at: new Date().toISOString(),
     database: healthy ? "reachable" : "partial",
+    radio_engine: radioEngine,
     readiness: {
       news_intake: countFor("news_items") !== null && countFor("news_items")! > 0,
       station_discovery: countFor("station_candidates") !== null && countFor("station_candidates")! > 0,
