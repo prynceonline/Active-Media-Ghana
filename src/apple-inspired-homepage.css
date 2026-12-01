@@ -1,0 +1,166 @@
+/* ACTIVE MEDIA GHANA — premium editorial homepage system
+   Original design informed by Apple's restraint, spacing, typography and product storytelling.
+   No Apple marks, copied assets or proprietary layouts. */
+:root{
+  --am-paper:#f5f5f7;
+  --am-white:#fff;
+  --am-ink:#171717;
+  --am-muted:#6e6e73;
+  --am-line:#dedee3;
+  --am-accent:#a77a36;
+  --am-green:#174b3b;
+}
+html{scroll-behavior:smooth}
+body{background:var(--am-paper);color:var(--am-ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.ghana-ribbon{height:28px;padding:0 6%;background:#f5f5f7;color:#6e6e73;border-bottom:1px solid #e5e5e8;font-size:9px;letter-spacing:.12em}
+.flag-lockup{color:#343438}
+.header{height:68px;padding:0 6%;background:#ffffffed;color:var(--am-ink);border-bottom:1px solid #e7e7eb;backdrop-filter:saturate(180%) blur(18px)}
+.brand{font-size:13px;letter-spacing:.11em;color:#161616}
+.brand-icon{width:34px;height:34px;border-radius:10px;background:#171717;color:#fff;font-size:20px}
+.brand b{color:var(--am-accent)}
+.brand small{color:#777;font-size:8px}
+.desktop-nav{gap:clamp(14px,2vw,30px);color:#39393d;font-size:12px}
+.desktop-nav a:hover,.text-link:hover{color:var(--am-accent)}
+.header-actions{gap:13px}
+.search-open,.menu-toggle{color:#26262a}
+.login{border:1px solid #d7d7dc;border-radius:20px;color:#29292d;padding:9px 15px;font-size:9px;letter-spacing:.1em}
+.hero-upgraded{min-height:620px;padding:82px 8% 70px;grid-template-columns:1fr 1fr;gap:4%;background:linear-gradient(180deg,#fff 0%,#f5f5f7 100%);color:var(--am-ink);overflow:hidden}
+.hero-upgraded:before,.hero-upgraded:after{display:none}
+.hero-upgraded .overline{color:#7c633c;letter-spacing:.16em}
+.hero-upgraded h1{font:750 clamp(48px,6vw,78px)/.99 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.075em;text-transform:none;color:#171719;max-width:680px;margin:22px 0}
+.hero-upgraded h1 em{color:#77777d;font-style:normal}
+.hero-upgraded .hero-copy>p{max-width:470px;color:#606067;font-size:16px;line-height:1.75}
+.hero-upgraded .btn{border-radius:24px;padding:14px 21px;font-size:11px;letter-spacing:0;text-transform:none}
+.hero-upgraded .btn.primary{background:#171719;color:#fff}
+.hero-upgraded .btn.primary:hover{background:#3b3b40}
+.hero-upgraded .btn.ghost{background:#fff;border:1px solid #d8d8de;color:#252529}
+.hero-upgraded .play{color:#8d6b37}
+.hero-proof{color:#77777d;margin-top:42px}
+.hero-proof b{color:#303035}
+.proof-divider{background:#d4d4d9}
+.hero-broadcast-art{height:420px;max-width:560px}
+.hero-studio-graphic{filter:drop-shadow(0 25px 40px #1717171c)}
+.broadcast-overlay{left:2%;top:8%;background:#17191bea;border:0;border-radius:12px;padding:13px 16px;box-shadow:0 12px 35px #0002}
+.broadcast-overlay b{font-size:20px}
+.hero-broadcast-art .floating-card{right:0;bottom:0;width:205px;border-radius:14px;background:#fff;color:#171719;box-shadow:0 16px 42px #0002;border:1px solid #eee}
+.hero-broadcast-art .floating-card .mini-live{color:#a34b40}
+.hero-broadcast-art .floating-card small{color:#6e6e73}
+.ticker-upgraded{height:48px;background:#171719;color:#f5f5f7}
+.ticker-upgraded .ticker-label{background:#2d2d32;color:#fff;padding:0 23px}
+.ticker-upgraded .ticker-label img{width:22px;height:14px}
+.ticker-upgraded>div{font-size:9px;letter-spacing:.13em}
+.ticker-upgraded>div b{color:#c7a46b}
+.news-section{background:#fff;color:var(--am-ink);padding:86px 8%}
+.news-section .eyebrow,.news-section .news-meta b{color:#96703b}
+.news-section h2{color:#171719;font-size:clamp(38px,4.6vw,58px);letter-spacing:-.065em;text-transform:none}
+.news-section h2 em{color:#77777d}
+.news-section .section-heading p{color:#6e6e73;max-width:600px}
+.news-section .text-link{color:#5b5b61}
+.news-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.news-card{background:#f5f5f7;border:1px solid #ebebef;border-radius:15px;overflow:hidden;padding-bottom:20px;box-shadow:none;transition:transform .22s,box-shadow .22s}
+.news-card:hover{transform:translateY(-4px);box-shadow:0 14px 35px #17171912}
+.news-visual{border:0;border-bottom:1px solid #e7e7eb;aspect-ratio:16/9;height:auto}
+.news-visual.gold{background:linear-gradient(135deg,#453b30,#a58a64)}
+.news-visual.green{background:linear-gradient(135deg,#1b4739,#779486)}
+.news-visual.purple{background:linear-gradient(135deg,#363044,#8c829e)}
+.news-meta,.news-card h3,.news-card>p,.news-card .read-link{margin-left:18px;margin-right:18px}
+.news-meta{margin-top:17px;color:#77777d}
+.news-card h3{font-size:17px;line-height:1.4;letter-spacing:-.035em;color:#202024;margin-top:10px}
+.news-card>p{color:#68686f;font-size:12px;min-height:52px}
+.news-card .read-link{color:#71552e;font-weight:700}
+.broadcast-section{padding:82px 8%;background:#f5f5f7;color:#171719;border-top:1px solid #e7e7eb;border-bottom:1px solid #e7e7eb}
+.broadcast-heading h2{font-size:clamp(38px,4.6vw,58px);letter-spacing:-.065em;color:#171719;text-transform:none}
+.broadcast-heading h2 em{color:#77777d}
+.broadcast-heading p{color:#6e6e73}
+.broadcast-heading .btn{border-radius:24px;background:#171719;color:#fff;text-transform:none;letter-spacing:0}
+.broadcast-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.broadcast-card{min-height:255px;border:1px solid #e1e1e6;border-radius:15px;background:#202226;padding:19px;box-shadow:none}
+.broadcast-card:before{background:linear-gradient(0deg,#08090bdc 0%,#08090b66 45%,#08090b05 100%)}
+.broadcast-card img{opacity:.9}
+.broadcast-card:hover{border-color:#a98a5d;transform:translateY(-4px)}
+.broadcast-label{color:#e5c895;font-size:8px}
+.broadcast-card b{font-size:22px;letter-spacing:-.04em;text-transform:none}
+.broadcast-card small{color:#e0e0e4}
+.card-arrow{color:#f2d7a8}
+.demo-note{color:#77777d}
+.discover-section{padding:86px 8%;background:#fff;color:#171719}
+.discover-section h2{font-size:clamp(38px,4.6vw,58px);letter-spacing:-.065em;text-transform:none}
+.discover-section h2 em{color:#77777d}
+.discover-section .eyebrow{color:#96703b}
+.discover-section .section-heading p{color:#6e6e73}
+.discover-section .service-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.discover-section .service-card{min-height:260px;padding:130px 20px 20px;border:1px solid #e7e7eb;border-radius:15px;background:#f5f5f7;box-shadow:none;overflow:hidden}
+.discover-section .service-art{height:112px;background:#e6e6eb}
+.discover-section .service-art:after{background:linear-gradient(0deg,#f5f5f7 0%,transparent 85%)}
+.discover-section .service-card h3{font-size:18px;letter-spacing:-.035em;text-transform:none;color:#202024}
+.discover-section .service-card p{color:#6e6e73}
+.discover-section .service-number,.discover-section .service-arrow{color:#8c693a}
+.discover-section .service-card:hover{border-color:#c6b18e;box-shadow:0 12px 30px #17171910;transform:translateY(-3px)}
+.ghana-banner{padding:58px 8%;grid-template-columns:100px 1fr 180px;gap:26px;background:#17191b;border-top:0}
+.ghana-emblem{width:82px;height:82px;border-radius:50%;overflow:hidden;background:#fff;border:0}
+.ghana-banner h2{font-size:38px;letter-spacing:-.06em;text-transform:none}
+.ghana-banner h2 em{color:#d5b77f}
+.ghana-banner p{color:#c0c0c4}
+.banner-side{border-color:#56565b;color:#d5b77f}
+.banner-side b{color:#fff}
+footer{background:#fff;color:#77777d;border-top:1px solid #e7e7eb;padding:27px 8%}
+.footer-brand{color:#171719}
+footer .brand b{color:#96703b}
+.search-panel{background:#17171999;backdrop-filter:blur(18px)}
+.search-box{background:#fff;color:#171719;border:1px solid #e4e4e9;border-radius:18px;box-shadow:0 25px 70px #0003}
+.search-box label{color:#96703b}
+.search-box input{background:#f5f5f7;color:#171719;border:1px solid #dedee3;border-radius:10px}
+.search-close{color:#171719}
+.search-box p{color:#6e6e73}
+:focus-visible{outline:3px solid #9b7845;outline-offset:3px}
+.mh-section{background:#111316;color:#f5f5f7}
+.mh-player-shell{border-radius:14px;overflow:hidden}
+.mh-player-help{border-radius:14px}
+.mh-card{border-radius:12px;overflow:hidden}
+.mh-card-body{background:#1a1d20}
+.mh-filters button{border-radius:20px}
+.mh-filters button.active,.mh-filters button:hover{background:#d5b77f;border-color:#d5b77f;color:#171719}
+.mh-catalogue-heading input{border-radius:22px}
+@media(max-width:1000px){
+ .hero-upgraded{padding:68px 6%}
+ .broadcast-section,.news-section,.discover-section{padding-inline:6%}
+ .broadcast-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ .ghana-ribbon{padding:0 5%;font-size:8px}
+ .header{height:66px;padding:0 5%}
+ .hero-upgraded{padding:48px 6% 38px;grid-template-columns:1fr;gap:10px}
+ .hero-upgraded h1{font-size:clamp(42px,11vw,60px)}
+ .hero-upgraded .hero-copy>p{font-size:14px}
+ .hero-proof{margin-top:30px}
+ .hero-broadcast-art{height:285px;margin:0 auto}
+ .broadcast-overlay{left:0;top:2%}
+ .hero-broadcast-art .floating-card{right:0;bottom:0;width:170px;padding:13px}
+ .ticker-upgraded{height:45px}
+ .ticker-upgraded>div{justify-content:flex-start;gap:22px;padding-right:20px}
+ .news-section,.broadcast-section,.discover-section{padding:58px 6%}
+ .news-grid{grid-template-columns:1fr}
+ .news-visual{aspect-ratio:16/9}
+ .news-card>p{min-height:0}
+ .broadcast-heading{align-items:flex-start;flex-direction:column}
+ .broadcast-cards{grid-template-columns:1fr 1fr;gap:10px}
+ .broadcast-card{min-height:205px;padding:14px;border-radius:12px}
+ .broadcast-card b{font-size:18px}
+ .discover-section .service-grid{grid-template-columns:1fr 1fr}
+ .discover-section .service-card{min-height:225px;padding:112px 14px 16px;border-radius:12px}
+ .discover-section .service-art{height:98px}
+ .ghana-banner{padding:42px 6%;grid-template-columns:68px 1fr;gap:16px}
+ .ghana-emblem{width:62px;height:62px}
+ .ghana-banner h2{font-size:32px}
+ .banner-side{grid-column:2;padding-left:13px}
+ footer{padding:23px 6%;flex-wrap:wrap}
+}
+@media(max-width:390px){
+ .broadcast-cards,.discover-section .service-grid{grid-template-columns:1fr}
+ .broadcast-card{min-height:210px}
+ .discover-section .service-card{min-height:215px}
+ .hero-broadcast-art{height:245px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
