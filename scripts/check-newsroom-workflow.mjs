@@ -4,7 +4,8 @@ const html = await readFile(new URL('../newsroom-desk.html', import.meta.url), '
 const css = await readFile(new URL('../src/newsroom-desk.css', import.meta.url), 'utf8');
 const migrations = await Promise.all([
   readFile(new URL('../supabase/migrations/20261201103142_newsroom_two_person_editorial_approval.sql', import.meta.url), 'utf8'),
-  readFile(new URL('../supabase/migrations/20261201103810_newsroom_editor_ownership_and_review_gate.sql', import.meta.url), 'utf8')
+  readFile(new URL('../supabase/migrations/20261201103217_newsroom_editor_ownership_and_review_gate.sql', import.meta.url), 'utf8'),
+  readFile(new URL('../supabase/migrations/20261201103248_newsroom_read_policy_consolidation.sql', import.meta.url), 'utf8')
 ]);
 const checks = [
  ['Staff sign-in uses Supabase Auth', js.includes('signInWithPassword')],
@@ -20,6 +21,7 @@ const checks = [
  ['Database requires review before publish', migrations[1].includes("old.status <> 'review'")],
  ['Editors are restricted to their own drafts', migrations[1].includes('author_id = (select auth.uid())')],
  ['Audit events are recorded server-side', migrations[0].includes('news_article_audit') && migrations[0].includes('SECURITY DEFINER')],
+ ['Read policies avoid duplicate authenticated SELECT rules', migrations[2].includes('news_authenticated_read') && migrations[2].includes('for select to anon')],
  ['Staff page is excluded from indexing', html.includes('noindex,nofollow')]
 ];
 let failed=false;
