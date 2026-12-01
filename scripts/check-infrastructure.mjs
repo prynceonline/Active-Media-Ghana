@@ -28,6 +28,8 @@ const checks = [
     'Migration indexes ' + table + '.' + column,
     migration.includes('on public.' + table + ' (' + column + ')')
   ]),
+  ['Newsroom approval foreign key is indexed', approvalMigration.includes('on public.news_articles (approved_by)')],
+  ['Approval index migration is non-destructive', !/\b(drop|truncate)\s+(table|index|schema)\b/i.test(approvalMigration)],
   ['Migration is non-destructive', !/\b(drop|truncate)\s+(table|index|schema)\b/i.test(migration)],
   ['Build workflow includes infrastructure checks', build.includes('npm run check:infrastructure')],
   ['Pages workflow includes infrastructure checks', deploy.includes('npm run check:infrastructure')]
