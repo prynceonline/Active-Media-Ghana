@@ -191,7 +191,7 @@ export function initMediaHub(app) {
       query = spec.liveOnly ? query.eq('status', 'live').eq('rights_confirmed', true) : query.eq('status', 'published').eq('rights_confirmed', true);
       const { data, error } = await query;
       if (error) return { spec, error };
-      return { spec, data: (data || []).filter(row => approved(row)).map((row, index) => {
+      return { spec, data: (data || []).filter(row => spec.liveOnly ? row.rights_confirmed === true : approved(row)).map((row, index) => {
         const url = safeURL(row[spec.url]);
         if (!url) return null;
         const title = row[spec.title];
