@@ -28,6 +28,8 @@ jobs:
           node-version: '22'
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Validate read-only media control room
+        run: npm run check:control-room
       - name: Build production site
         run: npm run build
         env:
