@@ -10,6 +10,7 @@ const checks = [
   ['PeerTube catalogue is limited to local videos', /isLocal=true/.test(source)],
   ['Supabase catalogue enforces published and rights-confirmed records', /eq\('status', 'published'\)\.eq\('rights_confirmed', true\)/.test(source)],
   ['Live streams require rights confirmation', /eq\('status', 'live'\)\.eq\('rights_confirmed', true\)/.test(source)],
+  ['Live streams retain live status while requiring rights confirmation', /spec\.liveOnly \? row\.rights_confirmed === true : approved\(row\)/.test(source)],
   ['PeerTube requires an explicit rights-approved video allow-list', /PEERTUBE_APPROVED_VIDEO_IDS\.has\(String\(video\.uuid\)\)/.test(source)],
   ['HLS playback is managed with Hls.js', /new Hls\(/.test(source)]
 ];
