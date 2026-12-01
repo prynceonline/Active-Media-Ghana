@@ -182,7 +182,7 @@ export function initMediaHub(app) {
       });
     } else {
       media.src = url;
-      media.play().then(() => { stateEl.textContent = 'STARTING — WAITING FOR PLAYBACK'; }).catch(() => { stateEl.textContent = 'PRESS PLAY'; });
+      media.play().catch(() => { stateEl.textContent = 'PRESS PLAY'; });
     }
   }
 
