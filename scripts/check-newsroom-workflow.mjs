@@ -20,7 +20,7 @@ const checks = [
  ['Database trigger enforces admin-only publishing', migrations.slice(0,2).every(x=>x.includes('Only an administrator can publish'))],
  ['Database requires review before publish', migrations[1].includes("old.status <> 'review'")],
  ['Editors are restricted to their own drafts', migrations[1].includes('author_id = (select auth.uid())')],
- ['Audit events are recorded server-side', migrations[0].includes('news_article_audit') && migrations[0].includes('SECURITY DEFINER')],
+ ['Audit events are recorded server-side', migrations[0].includes('news_article_audit') && migrations[0].toLowerCase().includes('security definer')],
  ['Read policies avoid duplicate authenticated SELECT rules', migrations[2].includes('news_authenticated_read') && migrations[2].includes('for select to anon')],
  ['Staff page is excluded from indexing', html.includes('noindex,nofollow')]
 ];
