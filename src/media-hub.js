@@ -159,13 +159,20 @@ export function initMediaHub(app) {
     media.setAttribute('aria-label', item.title);
     stage.append(media);
 
+    // A loaded manifest or metadata is not proof that audio/video is playing.
+    // Only the browser's actual "playing" event may set a PLAYING state.
+    media.addEventListener('playing', () => { stateEl.textContent = 'LIVE / PLAYING'; });
+    media.addEventListener('waiting', () => { stateEl.textContent = 'BUFFERING'; });
+    media.addEventListener('stalled', () => { stateEl.textContent = 'CONNECTION INTERRUPTED'; });
+    media.addEventListener('error', () => showPlayerError('Stream unavailable. It may be offline, blocked by CORS, or unsupported.'), { once: true });
+
     const isHls = mediaKind(url, item.kind) === 'hls';
     if (isHls && Hls.isSupported()) {
       hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30, maxBufferLength: 20, manifestLoadingMaxRetry: 4, levelLoadingMaxRetry: 4, fragLoadingMaxRetry: 4 });
       hlsInstance.loadSource(url);
       hlsInstance.attachMedia(media);
       hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
-        stateEl.textContent = 'STREAM READY';
+        stateEl.textContent = 'STREAM READY — WAITING FOR PLAYBACK';
         media.play().catch(() => { stateEl.textContent = 'PRESS PLAY'; });
       });
       hlsInstance.on(Hls.Events.ERROR, (_event, data) => {
@@ -175,12 +182,7 @@ export function initMediaHub(app) {
       });
     } else {
       media.src = url;
-      media.addEventListener('loadedmetadata', () => { stateEl.textContent = 'PLAYING'; }, { once: true });
-      media.addEventListener('waiting', () => { stateEl.textContent = 'BUFFERING'; });
-      media.addEventListener('playing', () => { stateEl.textContent = 'LIVE / PLAYING'; });
-      media.addEventListener('stalled', () => { stateEl.textContent = 'CONNECTION INTERRUPTED'; });
-      media.addEventListener('error', () => showPlayerError('Stream unavailable. It may be offline, blocked by CORS, or unsupported.'), { once: true });
-      media.play().then(() => { stateEl.textContent = 'PLAYING'; }).catch(() => { stateEl.textContent = 'PRESS PLAY'; });
+      media.play().then(() => { stateEl.textContent = 'STARTING — WAITING FOR PLAYBACK'; }).catch(() => { stateEl.textContent = 'PRESS PLAY'; });
     }
   }
 
