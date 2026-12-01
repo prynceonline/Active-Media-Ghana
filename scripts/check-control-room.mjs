@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const html = await readFile(new URL('../public/control-room.html', import.meta.url), 'utf8');
+const health = await readFile(new URL('../supabase/functions/media-platform-health/index.ts', import.meta.url), 'utf8');
 const checks = [
   ['Control room has a live health endpoint', html.includes('media-platform-health')],
   ['Control room is explicitly read-only', html.includes('deliberately read-only') && html.includes('No admin credentials or mutation endpoints')],
@@ -12,6 +13,9 @@ const checks = [
   ['Launch readiness is shown separately from backend health', html.includes('id="launch-readiness"') && html.includes('data.launch_readiness')],
   ['Launch blockers are rendered safely as escaped text', html.includes('blockerItems.map(item=>\'<li>\'+esc(item)')],
   ['Control room distinguishes published news from unreviewed leads', html.includes('published_articles')],
+  ['Health endpoint counts published news separately', health.includes('status: "eq.published"') && health.includes('"published_articles"')],
+  ['Health endpoint filters media to published and rights-confirmed records', health.includes('rights_confirmed: "eq.true"') && health.includes('"approved_tv_channels"') && health.includes('"approved_radio_stations"') && health.includes('"approved_cinema_titles"')],
+  ['Health endpoint reports launch blockers separately from database health', health.includes('launch_readiness:') && health.includes('status: launchReady ? "ready" : "not_ready"') && health.includes('const healthy = checks.every')],
   ['Control room counts only rights-confirmed published catalogues', html.includes('approved_tv_channels') && html.includes('approved_radio_stations') && html.includes('approved_cinema_titles')],
   ['Mobile layout is included', html.includes('@media(max-width:820px)')],
   ['Public page is excluded from search indexing', html.includes('noindex,nofollow')],
