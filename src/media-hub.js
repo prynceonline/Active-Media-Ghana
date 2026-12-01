@@ -87,6 +87,14 @@ export function initMediaHub(app) {
         </div>
         <aside class="mh-player-help"><span class="eyebrow">BUILT FOR GHANA</span><h3>Watch and listen with fewer steps.</h3><p>Mobile-friendly controls, native browser playback and HLS support where the browser allows it.</p><ul><li>Live video and HLS streams</li><li>Radio and audio streams</li><li>PeerTube video library</li><li>Rights-approved catalogue only</li></ul><p class="mh-small-note">Playback depends on a valid broadcaster URL, HTTPS and stream CORS settings.</p></aside>
       </div>
+      <section class="mh-official-directory" aria-labelledby="mh-official-title">
+        <div class="mh-catalogue-heading">
+          <div><div class="eyebrow">BROADCASTER DIRECT LINKS</div><h3 id="mh-official-title">Ghana stations</h3></div>
+          <span class="mh-directory-count" id="mh-directory-count">Checking official listings…</span>
+        </div>
+        <p class="mh-directory-note">Open a station on its broadcaster’s own website. These links do not copy, host or rebroadcast the station’s signal.</p>
+        <div class="mh-directory-grid" id="mh-directory-grid"><div class="mh-empty">Loading verified official destinations…</div></div>
+      </section>
       <div class="mh-catalogue-heading"><div><div class="eyebrow">APPROVED CONTENT</div><h3>Explore the catalogue</h3></div>
         <input id="mh-search" type="search" placeholder="Search stations and videos" aria-label="Search media catalogue">
       </div>
@@ -211,6 +219,32 @@ export function initMediaHub(app) {
     return { records, failed };
   }
 
+  async function loadOfficialDirectory() {
+    const { data, error } = await supabase.rpc('get_public_station_directory');
+    if (error) throw error;
+    const entries = (data || []).map(row => ({
+      ...row,
+      official_listen_url: safeURL(row.official_listen_url)
+    })).filter(row => row.station_name && row.official_listen_url);
+    const directory = app.querySelector('#mh-directory-grid');
+    const count = app.querySelector('#mh-directory-count');
+    count.textContent = `${entries.length} verified official destinations`;
+    if (!entries.length) {
+      directory.innerHTML = '<div class="mh-empty">No official station destinations have passed verification yet.</div>';
+      return;
+    }
+    directory.innerHTML = entries.map(row => {
+      const type = row.media_type === 'tv' ? 'TELEVISION' : 'RADIO';
+      const details = [row.frequency, row.region].filter(Boolean).map(escapeHTML).join(' · ');
+      return `<article class="mh-directory-card">
+        <div class="mh-directory-meta"><span>${type}</span><span class="mh-directory-verified">OFFICIAL LINK VERIFIED</span></div>
+        <h4>${escapeHTML(row.station_name)}</h4>
+        <p>${escapeHTML(row.broadcaster_group || 'Ghana broadcaster')}${details ? ` · ${details}` : ''}</p>
+        <a href="${escapeHTML(row.official_listen_url)}" target="_blank" rel="noopener noreferrer">Open official player <span aria-hidden="true">↗</span></a>
+      </article>`;
+    }).join('');
+  }
+
   async function loadAzuraCast() {
     // Only explicitly allow-listed stations from the operator's own AzuraCast
     // instance can enter the public catalogue. A public API response alone is
@@ -304,6 +338,14 @@ export function initMediaHub(app) {
     filter();
   }));
   app.querySelector('#mh-search').addEventListener('input', filter);
+
+  loadOfficialDirectory().catch(error => {
+    const directory = app.querySelector('#mh-directory-grid');
+    const count = app.querySelector('#mh-directory-count');
+    count.textContent = 'Directory temporarily unavailable';
+    directory.innerHTML = '<div class="mh-empty">Official station links could not be loaded. Please try again later.</div>';
+    console.error('MEDIA GHANA official station directory:', error);
+  });
 
   Promise.all([loadDatabase(), loadPeerTube(), loadAzuraCast()]).then(([db, peer, azura]) => {
     const count = catalogue.length;

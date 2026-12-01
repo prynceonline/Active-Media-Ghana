@@ -24,3 +24,19 @@
 @media(max-width:1000px){.broadcast-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.broadcast-cards{grid-template-columns:1fr}.broadcast-card{min-height:230px}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service-card{min-height:245px;padding:125px 16px 18px}.service-art{height:105px}}
 @media(max-width:390px){.service-grid{grid-template-columns:1fr}.service-card{min-height:230px}}
+
+
+/* Verified official station destinations — external links, not rebroadcast streams */
+.mh-official-directory{margin:48px 0 36px;padding:30px;border:1px solid #e5e7eb;border-radius:22px;background:linear-gradient(145deg,#fff,#f7f8fa)}
+.mh-directory-count{font-size:12px;color:#64748b;font-weight:700}
+.mh-directory-note{max-width:720px;margin:-8px 0 22px;color:#667085;font-size:13px;line-height:1.65}
+.mh-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mh-directory-card{min-width:0;padding:18px;border:1px solid #e5e7eb;border-radius:16px;background:#fff}
+.mh-directory-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:9px;font-weight:800;letter-spacing:.09em;color:#667085}
+.mh-directory-verified{color:#18794e}
+.mh-directory-card h4{margin:15px 0 5px;font-size:17px;letter-spacing:-.025em;color:#17191c}
+.mh-directory-card p{min-height:34px;margin:0 0 16px;font-size:12px;line-height:1.5;color:#667085}
+.mh-directory-card a{display:inline-flex;align-items:center;gap:8px;color:#16181b;font-size:12px;font-weight:750;text-decoration:none;border-bottom:1px solid #aeb4bd;padding-bottom:3px}
+.mh-directory-card a:hover{color:#18794e;border-color:#18794e}
+@media(max-width:900px){.mh-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.mh-official-directory{padding:18px;margin:34px 0 26px;border-radius:18px}.mh-directory-grid{grid-template-columns:1fr}.mh-directory-card{padding:16px}}
