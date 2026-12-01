@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b100e">
+<meta name="description" content="Live operational status for MEDIA ACTIVE GHANA.">
+<title>Platform Status | MEDIA ACTIVE GHANA</title>
+<style>
+:root{color-scheme:dark;--bg:#0b100e;--panel:#121a15;--line:#29372e;--text:#f3f5ed;--muted:#a6b2a7;--lime:#c9f36a;--gold:#d9b56c;--red:#f0786e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#263a2a 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+header{border-bottom:1px solid var(--line);background:#0b100eea;position:sticky;top:0;backdrop-filter:blur(14px)}.nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:900;letter-spacing:1.5px;text-decoration:none;color:var(--text)}.brand b{color:var(--lime)}.back{color:var(--lime);font-size:12px;font-weight:800;text-decoration:none}
+main{padding:54px 0 70px}.eyebrow{font-size:10px;font-weight:900;letter-spacing:2.5px;color:var(--lime)}h1{font-size:clamp(34px,6vw,62px);line-height:1;letter-spacing:-.06em;margin:13px 0 12px}.intro{max-width:650px;color:var(--muted);margin:0}.summary{margin:28px 0 18px;padding:20px 22px;border:1px solid var(--line);background:linear-gradient(120deg,#1b2b20,#121a15);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.summary strong{display:block;font-size:18px}.summary small{color:var(--muted)}.state{display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:900;letter-spacing:1.4px;color:var(--lime)}.dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 5px #c9f36a18}.state.bad{color:var(--red)}.state.bad .dot{background:var(--red);box-shadow:0 0 0 5px #f0786e18}
+.section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 0 13px}.section-title h2{font-size:18px;margin:0}.section-title small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.card{padding:18px;border:1px solid var(--line);background:var(--panel);min-height:132px}.card .label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:1.1px;text-transform:uppercase}.card .count{font-size:34px;line-height:1.1;font-weight:900;letter-spacing:-1.5px;margin:12px 0 7px}.card .foot{font-size:11px;color:var(--muted)}.card.good .count{color:var(--lime)}.card.empty .count{color:var(--gold)}.card.error .count{color:var(--red)}
+.note{margin-top:18px;padding:16px 18px;border-left:2px solid var(--gold);background:#1a1b14;color:#d5d0bb;font-size:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:11px;font-weight:900;letter-spacing:1px}.btn.primary{background:var(--lime);color:#10170d;border-color:var(--lime)}footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:11px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding-top:38px}.summary{align-items:flex-start}}@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.card{padding:14px}.card .count{font-size:29px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="./">MEDIA <b>ACTIVE</b> GHANA</a><a class="back" href="./">← BACK TO PLATFORM</a></div></header>
+<main class="wrap">
+<div class="eyebrow">LIVE SERVICE MONITOR · GHANA</div>
+<h1>Platform status.</h1>
+<p class="intro">A live view of the MEDIA ACTIVE GHANA backend, newsroom intake and content catalogue readiness. This page reports verified system checks—not assumed broadcast availability.</p>
+<section class="summary" aria-live="polite">
+<div><strong id="headline">Checking platform services…</strong><small id="checked">Connecting to the live health service</small></div>
+<div class="state" id="overall"><i class="dot"></i><span>CHECKING</span></div>
+</section>
+<div class="section-title"><h2>Service modules</h2><small id="refresh">Auto-refresh every 60 seconds</small></div>
+<section class="grid" id="modules" aria-live="polite">
+<div class="card"><div class="label">Loading status</div><div class="count">—</div><div class="foot">Please wait</div></div>
+</section>
+<div class="note"><strong>Important:</strong> A healthy database does not mean a TV or radio station is broadcasting. Public channels and films are activated only after working stream verification and rights clearance. Empty modules below are readiness tasks, not failed database connections.</div>
+<div class="actions"><a class="btn primary" href="./#live">OPEN MEDIA PLAYER ↗</a><a class="btn" href="https://github.com/prynceonline/Active-Media-Ghana" target="_blank" rel="noopener noreferrer">VIEW SOURCE CODE ↗</a><button class="btn" id="retry" type="button">CHECK NOW ↻</button></div>
+</main>
+<footer><div class="wrap">© 2026 Prynceonline · MEDIA ACTIVE GHANA · Operational data refreshes automatically.</div></footer>
+<script>
+const endpoint='https://mftbsztcfxydadcyedup.supabase.co/functions/v1/media-platform-health';
+const labels={news_sources:'News sources',news_items:'Collected news leads',station_candidates:'Broadcaster candidates',tv_channels:'Approved TV catalogue',radio_stations:'Approved radio catalogue',cinema_titles:'Cinema catalogue',live_streams:'Live streams',staff_profiles:'Staff profiles'};
+const readiness={news_sources:'Source registry',news_items:'News intelligence',station_candidates:'Discovery directory',tv_channels:'Approved and rights-cleared channels',radio_stations:'Approved and rights-cleared stations',cinema_titles:'Published and rights-cleared titles',live_streams:'Rights-cleared live broadcasts',staff_profiles:'Staff access onboarding'};
+const host=document.querySelector('#modules'),headline=document.querySelector('#headline'),checked=document.querySelector('#checked'),overall=document.querySelector('#overall'),retry=document.querySelector('#retry');
+function showFailure(message){headline.textContent='Health service unavailable';checked.textContent=message;overall.className='state bad';overall.innerHTML='<i class="dot"></i><span>DEGRADED</span>';host.innerHTML='<div class="card error"><div class="label">Health endpoint</div><div class="count">!</div><div class="foot">Retry shortly</div></div>';}
+async function load(){retry.disabled=true;retry.textContent='CHECKING…';try{const response=await fetch(endpoint,{headers:{accept:'application/json'},cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(!Array.isArray(data.modules))throw new Error('Unexpected health response');headline.textContent=data.status==='healthy'?'All backend checks passing':'Some backend checks need attention';checked.textContent='Last checked '+new Intl.DateTimeFormat('en-GH',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Accra'}).format(new Date(data.checked_at))+' · Database '+data.database;overall.className='state'+(data.status==='healthy'?'':' bad');overall.innerHTML='<i class="dot"></i><span>'+(data.status==='healthy'?'SYSTEM HEALTHY':'DEGRADED')+'</span>';host.innerHTML=data.modules.map(item=>{const label=labels[item.module]||item.module;const populated=item.count>0;const cls=item.status!=='ok'?'error':populated?'good':'empty';const count=item.count===null?'—':Number(item.count).toLocaleString('en-GH');const foot=item.status!=='ok'?'Service check failed':populated?(readiness[item.module]||'Records available'):'Awaiting approved content';return '<article class="card '+cls+'"><div class="label">'+label+'</div><div class="count">'+count+'</div><div class="foot">'+foot+'</div></article>';}).join('');}catch(error){showFailure(error.message||'Connection error');}finally{retry.disabled=false;retry.textContent='CHECK NOW ↻';}}
+retry.addEventListener('click',load);load();setInterval(load,60000);
+</script>
+</body>
+</html>
