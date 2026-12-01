@@ -30,6 +30,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Validate Wix staff desk module
         run: npm run check:desk
+      - name: Validate infrastructure and supply-chain safeguards
+        run: npm run check:infrastructure
       - name: Validate media integrations and rights safeguards
         run: npm run check:media
       - name: Validate read-only media control room
