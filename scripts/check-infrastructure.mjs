@@ -4,7 +4,7 @@ const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 const [codeql, dependabot, migration, build, deploy] = await Promise.all([
   read('../.github/workflows/codeql.yml'),
   read('../.github/dependabot.yml'),
-  read('../supabase/migrations/20261201110000_media_performance_fk_indexes.sql'),
+  read('../supabase/migrations/20261201104545_media_performance_fk_indexes_20261201.sql'),
   read('../.github/workflows/build.yml'),
   read('../.github/workflows/deploy-pages.yml')
 ]);
