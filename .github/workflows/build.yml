@@ -17,9 +17,11 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Validate Wix staff desk module
         run: npm run check:desk
+      - name: Validate media integrations
+        run: npm run check:media
       - name: Build application
         run: npm run build
         env:
