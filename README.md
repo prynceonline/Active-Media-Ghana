@@ -44,7 +44,7 @@ The repository currently contains the application shell and initial project foun
 - GitHub CodeQL JavaScript/TypeScript scanning runs on pushes, pull requests and a weekly schedule. It uses the supported CodeQL Action v4 and grants code-scanning write permission only to the analysis job.
 - GitHub Actions build and Pages deployment pipelines run the infrastructure safeguards test and `npm audit --audit-level=high` before packaging the site.
 - Dependabot is configured for weekly npm and GitHub Actions dependency updates.
-- The Supabase migration `20261201110000_media_performance_fk_indexes.sql` adds five non-destructive indexes to foreign-key columns used by the programme schedule, station verification and stream-test history.
+- The Supabase migration `20261201104545_media_performance_fk_indexes_20261201.sql` adds five non-destructive indexes to foreign-key columns used by the programme schedule, station verification and stream-test history.
 - The five indexes were confirmed in `pg_indexes`; the Supabase performance advisor no longer reports unindexed foreign keys for these tables. The security advisor currently reports no security warnings.
 - Existing catalogue and editorial rights gates remain intact. These infrastructure upgrades do not create staff accounts, grant rebroadcast rights, or provision a live streaming host.
 
