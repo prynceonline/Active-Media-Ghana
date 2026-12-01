@@ -27,7 +27,7 @@ jobs:
   shell-validation:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate Bash syntax
         run: |
           bash -n deployment/preflight/check-host.sh
@@ -48,7 +48,7 @@ jobs:
   registry-validation:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate registry
         run: python3 deployment/manager/servicectl.py validate
       - name: Run manager unit tests
