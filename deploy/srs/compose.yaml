@@ -1,0 +1,24 @@
+services:
+  srs:
+    image: ossrs/srs:6
+    container_name: media-srs-fallback
+    restart: unless-stopped
+    profiles: ["fallback"]
+    command: ["./objs/srs", "-c", "conf/media.conf", "-e"]
+    ports:
+      # Secure default: RTMP is reachable only from this host.
+      # Change SRS_RTMP_BIND only after applying a source-IP firewall allow-list.
+      - "${SRS_RTMP_BIND:-127.0.0.1}:1936:1935/tcp"
+      # HLS and the management API stay loopback-only; put HLS behind an authenticated HTTPS proxy.
+      - "127.0.0.1:8081:8080/tcp"
+      - "127.0.0.1:1986:1985/tcp"
+    volumes:
+      - ./srs.conf:/usr/local/srs/conf/media.conf:ro
+      - srs-hls:/usr/local/srs/objs/nginx/html
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    stop_grace_period: 30s
+
+volumes:
+  srs-hls:
