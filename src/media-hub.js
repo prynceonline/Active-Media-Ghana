@@ -4,6 +4,7 @@ import Hls from 'hls.js';
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://mftbsztcfxydadcyedup.supabase.co';
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_Y-rEfN-1YmFYw1bjWz_3Ng_nHjHc5wV';
 const PEERTUBE_URL = (import.meta.env.VITE_PEERTUBE_URL || window.MEDIA_GHANA_CONFIG?.peertubeUrl || '').replace(/\/$/, '');
+const PEERTUBE_APPROVED_VIDEO_IDS = new Set(String(import.meta.env.VITE_PEERTUBE_VIDEO_IDS || window.MEDIA_GHANA_CONFIG?.peertubeApprovedVideoIds || '').split(',').map(value => value.trim()).filter(Boolean));
 const AZURACAST_URL = (import.meta.env.VITE_AZURACAST_URL || window.MEDIA_GHANA_CONFIG?.azuracastUrl || '').replace(/\/$/, '');
 const AZURACAST_STATION_IDS = String(import.meta.env.VITE_AZURACAST_STATION_IDS || window.MEDIA_GHANA_CONFIG?.azuracastStationIds || '').split(',').map(value => value.trim()).filter(Boolean);
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -183,14 +184,14 @@ export function initMediaHub(app) {
       { table: 'cinema_titles', kind: 'cinema', title: 'title', subtitle: 'synopsis', url: 'content_url',
         columns: 'id,title,synopsis,content_url,content_rating,status,rights_confirmed,media_asset:media_assets!cinema_titles_poster_asset_id_fkey(storage_path,visibility,metadata)', rights: true },
       { table: 'live_streams', kind: 'tv', title: 'title', subtitle: 'provider', url: 'playback_url',
-        columns: 'id,title,description,playback_url,provider,status,starts_at', liveOnly: true }
+        columns: 'id,title,description,playback_url,provider,status,starts_at,rights_confirmed', liveOnly: true }
     ];
     const results = await Promise.all(specs.map(async spec => {
       let query = supabase.from(spec.table).select(spec.columns).limit(100);
-      query = spec.liveOnly ? query.eq('status', 'live') : query.eq('status', 'published').eq('rights_confirmed', true);
+      query = spec.liveOnly ? query.eq('status', 'live').eq('rights_confirmed', true) : query.eq('status', 'published').eq('rights_confirmed', true);
       const { data, error } = await query;
       if (error) return { spec, error };
-      return { spec, data: (data || []).filter(row => spec.liveOnly || approved(row)).map((row, index) => {
+      return { spec, data: (data || []).filter(row => approved(row)).map((row, index) => {
         const url = safeURL(row[spec.url]);
         if (!url) return null;
         const title = row[spec.title];
@@ -254,14 +255,14 @@ export function initMediaHub(app) {
   }
 
   async function loadPeerTube() {
-    if (!PEERTUBE_URL) return { records: [], configured: false };
+    if (!PEERTUBE_URL || PEERTUBE_APPROVED_VIDEO_IDS.size === 0) return { records: [], configured: false, reason: 'PeerTube needs an explicit rights-approved video ID allow-list.' };
     const base = safeURL(PEERTUBE_URL);
     if (!base) return { records: [], configured: false };
     try {
       const response = await fetch(`${base}/api/v1/videos?count=16&sort=-publishedAt&isLocal=true`, { headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error(`PeerTube returned HTTP ${response.status}`);
       const payload = await response.json();
-      const records = (payload.data || []).map(video => {
+      const records = (payload.data || []).filter(video => PEERTUBE_APPROVED_VIDEO_IDS.has(String(video.uuid))).map(video => {
         const uuid = video.uuid;
         if (!uuid) return null;
         const thumb = video.thumbnailPath ? new URL(video.thumbnailPath, base).href : '';
