@@ -20,7 +20,7 @@ if (script) {
 } else checks.push(['Inline control-room JavaScript exists', false]);
 let failed = false;
 for (const [label, passed] of checks) {
-  process.stdout.write(`${passed ? 'PASS' : 'FAIL'} ${label}\\n`);
+  process.stdout.write(`${passed ? 'PASS' : 'FAIL'} ${label}\n`);
   if (!passed) failed = true;
 }
 if (failed) process.exitCode = 1;
