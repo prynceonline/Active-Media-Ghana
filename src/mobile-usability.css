@@ -83,3 +83,13 @@
 .mh-directory-pending{font-size:10px;font-weight:800;color:#8a652c}
 .mh-directory-card-pending{background:#f8f8f3;border-style:dashed;cursor:default}
 .mh-directory-card-pending .mh-directory-status{color:#80622e}
+
+/* Always-available TV/radio remote: compact, accessible and mobile-safe */
+.mh-remote{margin-top:12px;padding:14px 16px;background:#101710;border:1px solid #3b4938;border-radius:14px}
+.mh-remote-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;color:#d6b477;font-size:10px;font-weight:900;letter-spacing:.13em}
+.mh-remote-heading small{color:#a8b4a5;font-size:10px;font-weight:600;letter-spacing:0;text-align:right}
+.mh-remote-controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.mh-remote-controls button{min-height:44px;border:1px solid #53604f;border-radius:9px;background:#1b281c;color:#f5f3e9;font-size:14px;font-weight:800;cursor:pointer}
+.mh-remote-controls button:hover:not(:disabled){border-color:#d6b477;color:#d6b477}
+.mh-remote-controls button:disabled{opacity:.38;cursor:not-allowed}
+@media(max-width:520px){.mh-remote{padding:12px}.mh-remote-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.mh-remote-controls button{min-height:48px}.mh-remote-heading{align-items:flex-start;flex-direction:column;gap:5px}.mh-remote-heading small{text-align:left}}
