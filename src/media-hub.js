@@ -127,6 +127,17 @@ export function initMediaHub(app) {
             <div class="mh-player-placeholder"><span class="mh-big-mark">M</span><b>Select a channel or video</b><small>Playback will appear in this window.</small></div>
           </div>
           <div class="mh-now-playing"><div><small>NOW SELECTED</small><strong id="mh-now-title">Nothing playing</strong></div><span id="mh-now-kind">MEDIA HUB</span></div>
+          <nav class="mh-remote" aria-label="TV and radio player remote">
+            <div class="mh-remote-heading"><span>MEDIA REMOTE</span><small id="mh-remote-status">Select a TV or radio station</small></div>
+            <div class="mh-remote-controls">
+              <button type="button" data-remote="previous" aria-label="Previous station" title="Previous station">|◀</button>
+              <button type="button" data-remote="play" aria-label="Play or pause" title="Play or pause">▶ / ❚❚</button>
+              <button type="button" data-remote="stop" aria-label="Stop playback" title="Stop">■</button>
+              <button type="button" data-remote="mute" aria-label="Mute or unmute" title="Mute or unmute">◖))</button>
+              <button type="button" data-remote="next" aria-label="Next station" title="Next station">▶|</button>
+              <button type="button" data-remote="fullscreen" aria-label="Full screen" title="Full screen">⛶</button>
+            </div>
+          </nav>
         </div>
         <aside class="mh-player-help"><span class="eyebrow">BUILT FOR GHANA</span><h3>Watch and listen with fewer steps.</h3><p>Mobile-friendly controls, native browser playback and HLS support where the browser allows it.</p><ul><li>Live video and HLS streams</li><li>Radio and audio streams</li><li>PeerTube video library</li><li>Rights-approved catalogue only</li></ul><p class="mh-small-note">Playback depends on a valid broadcaster URL, HTTPS and stream CORS settings.</p></aside>
       </div>
@@ -193,7 +204,18 @@ export function initMediaHub(app) {
   let catalogue = [];
   let hlsInstance = null;
   let currentMedia = null;
-
+  const remoteStatus = app.querySelector('#mh-remote-status');
+  const remoteButton = action => app.querySelector(`[data-remote="${action}"]`);
+  const activeElement = () => stage.querySelector('video, audio');
+  const channelList = () => catalogue.filter(item => item.kind === 'tv' || item.kind === 'radio');
+  const updateRemote = () => {
+    const media = activeElement();
+    remoteStatus.textContent = currentMedia ? `${currentMedia.kind.toUpperCase()} · ${media?.paused ? 'PAUSED' : 'SELECTED'}` : 'Select a TV or radio station';
+    ['play','stop','mute','fullscreen','previous','next'].forEach(action => {
+      const button = remoteButton(action);
+      if (button) button.disabled = !currentMedia && ['play','stop','mute','fullscreen'].includes(action) || !channelList().length && ['previous','next'].includes(action);
+    });
+  };
   const setStatus = (message, warning = false) => {
     statusEl.textContent = message;
     statusEl.classList.toggle('warning', warning);
@@ -203,6 +225,11 @@ export function initMediaHub(app) {
     const media = stage.querySelector('video, audio');
     if (media) { media.pause(); media.removeAttribute('src'); media.load(); }
     stage.innerHTML = '';
+    stateEl.textContent = 'STOPPED';
+    currentMedia = null;
+    nowTitle.textContent = 'Nothing playing';
+    nowKind.textContent = 'MEDIA HUB';
+    updateRemote();
   };
   const showPlayerError = message => {
     stateEl.textContent = 'PLAYBACK ISSUE';
@@ -218,6 +245,7 @@ export function initMediaHub(app) {
     nowTitle.textContent = item.title;
     nowKind.textContent = item.kindLabel || item.kind.toUpperCase();
     stateEl.textContent = 'LOADING';
+    updateRemote();
     const peerTubeEmbed = item.embedUrl && safeURL(item.embedUrl);
     if (peerTubeEmbed) {
       const frame = document.createElement('iframe');
@@ -243,7 +271,9 @@ export function initMediaHub(app) {
 
     // A loaded manifest or metadata is not proof that audio/video is playing.
     // Only the browser's actual "playing" event may set a PLAYING state.
-    media.addEventListener('playing', () => { stateEl.textContent = 'LIVE / PLAYING'; });
+    media.addEventListener('playing', () => { stateEl.textContent = 'LIVE / PLAYING'; updateRemote(); });
+    media.addEventListener('pause', updateRemote);
+    media.addEventListener('volumechange', updateRemote);
     media.addEventListener('waiting', () => { stateEl.textContent = 'BUFFERING'; });
     media.addEventListener('stalled', () => { stateEl.textContent = 'CONNECTION INTERRUPTED'; });
     media.addEventListener('error', () => showPlayerError('Stream unavailable. It may be offline, blocked by CORS, or unsupported.'), { once: true });
@@ -267,6 +297,35 @@ export function initMediaHub(app) {
       media.play().catch(() => { stateEl.textContent = 'PRESS PLAY'; });
     }
   }
+
+  app.querySelectorAll('[data-remote]').forEach(button => button.addEventListener('click', async () => {
+    const action = button.dataset.remote;
+    const media = activeElement();
+    if (action === 'stop') { stopCurrent(); return; }
+    if (action === 'play' && media) {
+      if (media.paused) {
+        try { await media.play(); } catch { stateEl.textContent = 'PRESS PLAY ON PLAYER'; }
+      } else media.pause();
+      updateRemote();
+      return;
+    }
+    if (action === 'mute' && media) { media.muted = !media.muted; updateRemote(); return; }
+    if (action === 'fullscreen') {
+      const target = media || stage.querySelector('iframe') || stage;
+      if (document.fullscreenElement) await document.exitFullscreen?.();
+      else await target.requestFullscreen?.();
+      return;
+    }
+    if (action === 'previous' || action === 'next') {
+      const channels = channelList();
+      if (!channels.length) return;
+      const index = channels.findIndex(item => item.id === currentMedia?.id);
+      const nextIndex = index < 0 ? 0 : (index + (action === 'next' ? 1 : -1) + channels.length) % channels.length;
+      await play(channels[nextIndex]);
+    }
+  }));
+  document.addEventListener('fullscreenchange', updateRemote);
+  updateRemote();
 
   function renderReadiness() {
     const host = app.querySelector('#mh-station-readiness-grid');
