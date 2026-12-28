@@ -13,7 +13,7 @@ Supabase project: hgpiiwigenzggopznpwk
 - Uses the existing food_connect_restaurant_directory, food_connect_vendors, food_connect_menu_items, food_connect_orders and food_connect_order_items tables.
 - Uses the existing food_connect_create_order SQL RPC for authenticated orders.
 - Customer email OTP is used before order placement.
-- Cash-on-delivery is the only payment choice exposed in this first release.
+- Cash-on-delivery is the only payment choice exposed in this first release. Delivery requires a vendor-configured delivery fee; pickup is enabled separately by an approved vendor.
 - Vendor applications are inserted inactive and require admin review before orders can be accepted.
 
 ## Current launch state (2026-12-28)
