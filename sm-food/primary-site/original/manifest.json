@@ -1,0 +1,11 @@
+{
+  "name":"SM FOOD Ghana",
+  "short_name":"SM FOOD",
+  "description":"Discover Ghana's restaurants and food brands.",
+  "start_url":"/",
+  "scope":"/",
+  "display":"standalone",
+  "background_color":"#fffaf3",
+  "theme_color":"#15120f",
+  "icons":[{"src":"/sm-food-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
