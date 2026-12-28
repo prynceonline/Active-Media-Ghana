@@ -29,7 +29,7 @@ function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 async function load(){
  const [d,v,m,s]=await Promise.all([
   supabase.from("food_connect_restaurant_directory").select("id,name,slug,cuisine_categories,city,listing_status,public_description,logo_url,cover_image_url,official_ordering_url").order("name"),
-  supabase.from("food_connect_vendors").select("id,name,description,logo_url,cover_image_url,phone,city,currency_code,delivery_enabled,pickup_enabled,delivery_fee").eq("is_active",true).eq("delivery_enabled",true).order("name"),
+  supabase.from("food_connect_vendors").select("id,name,description,logo_url,cover_image_url,phone,city,currency_code,delivery_enabled,pickup_enabled,delivery_fee").eq("is_active",true).or("delivery_enabled.eq.true,pickup_enabled.eq.true").order("name"),
   supabase.from("food_connect_menu_items").select("id,vendor_id,name,description,image_url,category,price,currency_code,is_available").eq("is_available",true).order("category"),
   supabase.auth.getSession()
  ]);
